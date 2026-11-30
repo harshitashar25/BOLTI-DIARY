@@ -104,7 +104,22 @@ export function runTranscript(transcriptRaw: string, ctx: PipelineCtx): VisitSta
   const useLlm = ctx.extractor === "llm-result" && !!ctx.extraction;
   const extraction = useLlm ? onlySpoken(ctx.extraction, visitType) : heuristicExtract(raw, visitType);
   const ev = checkEvidence(extraction, raw, norm, visitType);
-  const disagreements = useLlm ? crossCheck(ev.fields, heuristicExtract(raw, visitType)) : [];
+  let disagreements: Disagreement[] = [];
+  const rulesFilled = new Set<string>();
+  if (useLlm) {
+    const heur = heuristicExtract(raw, visitType);
+    disagreements = crossCheck(ev.fields, heur);
+    // Gap-fill: where the (evidence-checked) LLM value is empty, use the rule-based value if it
+    // passes the same evidence check. An explicit LLM value is never overwritten.
+    const hev = checkEvidence(heur, raw, norm, visitType).fields;
+    for (const [id, h] of Object.entries(hev)) {
+      if (h.value !== null && (ev.fields[id]?.value ?? null) === null) {
+        ev.fields[id] = h;
+        rulesFilled.add(id);
+      }
+    }
+    disagreements = disagreements.filter((d) => !rulesFilled.has(d.fieldId));
+  }
 
   const meta = {
     today: ctx.today,
@@ -122,7 +137,7 @@ export function runTranscript(transcriptRaw: string, ctx: PipelineCtx): VisitSta
       evidence: f.evidence,
       source: "speech",
       status: "ok",
-      flags: [],
+      flags: rulesFilled.has(id) ? ["rules_fill"] : [],
     };
   }
   const state: VisitState = {

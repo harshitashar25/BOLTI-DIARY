@@ -115,7 +115,17 @@ export async function extractWithLlm(
   ];
   const first = await chat(cfg, messages, timeoutMs);
   try {
-    return sanitiseExtraction(first, defs);
+    const out = sanitiseExtraction(first, defs);
+    // The model occasionally returns every field empty for a transcript that clearly has content.
+    // Retry once; if it is still empty, accept it (cross-check and follow-ups still protect the record).
+    if (Object.values(out).every((f) => f.value === null) && transcript.trim().split(/\s+/).length >= 5) {
+      try {
+        return sanitiseExtraction(await chat(cfg, messages, timeoutMs), defs);
+      } catch {
+        return out;
+      }
+    }
+    return out;
   } catch (err) {
     const retry = await chat(
       cfg,

@@ -17,7 +17,7 @@ export function validateRecord(fields: RecordFields, type: VisitType): RecordFie
     }
     // reset computed status; keep "sticky" flags set by follow-ups
     const sticky = f.flags.filter(
-      (x) => x === "unit_confirmed_c" || x === "converted_from_f" || x === "followup_unclear",
+      (x) => x === "unit_confirmed_c" || x === "converted_from_f" || x === "followup_unclear" || x === "rules_fill",
     );
     out[id] = { ...f, flags: sticky, status: "ok", suggestion: undefined };
   }

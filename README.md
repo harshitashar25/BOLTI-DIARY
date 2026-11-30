@@ -33,7 +33,7 @@ One Sarvam key covers speech-to-text (`saaras:v4`, `translit` mode), extraction 
 
 **Live mic without any key:** in Chrome/Edge the mic falls back to the browser's own speech recognition (`hi-IN`) for the visit, the follow-up answers and the spoken "हाँ". It is labelled *Browser STT (Chrome, demo only)*; note that Chrome sends that audio to Google's speech service, so it is for demos with synthetic data only. Step-by-step recording guide: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
-Pre-recorded prompts: `SARVAM_API_KEY=… npm run make-audio` writes `public/audio/<id>.wav` and `manifest.json`. They are **not** committed yet, so the app currently speaks via the browser's `speechSynthesis` (labelled "voice fallback") and always shows the text on screen.
+Pre-recorded prompts: `SARVAM_API_KEY=… npm run make-audio` writes `public/audio/<id>.wav` and `manifest.json`. All 29 phrases are generated with Sarvam `bulbul:v3` and committed; without them the app falls back to the browser's `speechSynthesis`. Text is always shown on screen too.
 
 ## 3. 60-second demo
 
@@ -60,7 +60,7 @@ Other clips: **A-short** (signs not mentioned → exactly 3 questions: temperatu
         Review (evidence per field) · Alert (red, spoken) · हाँ → Dexie (IndexedDB) · ANM · Print
 ```
 
-**The LLM only extracts; code verifies; rules decide; the ASHA confirms.**
+**The LLM only extracts; code verifies; rules decide; the ASHA confirms.** Where the LLM leaves a field empty, the rule-based extractor's value is used only if it passes the same verbatim-evidence check (flag `rules_fill`); an explicit LLM value is never overwritten.
 
 | Module (`src/lib/core`) | Role |
 |---|---|
@@ -97,7 +97,7 @@ So one HBNC visit with an alert produces **46 structured fields across 3 records
 | extractor | cases | fieldAccuracy | redRecall | redPrecision | unsafeMiss | failing cases |
 |---|---|---|---|---|---|---|
 | heuristic | 32 | 98.7% | 100.0% | 95.8% | 0 | hbnc-hard-eyes |
-| LLM (sarvam-105b) | – | not run: no key in the build environment | | | | |
+| LLM (sarvam-105b) + rule gap-fill | 32 | 97.4% | 95.7% | 95.7% | 0 | hbnc-conv, hbnc-hard-eyes |
 
 Caveat: the cases were written by the same team as the heuristic, so the heuristic row is optimistic. The one failure is a deliberate hard case: "aankhein peeli" (yellow eyes) over-triggers the yellow palms/soles sign — a false alarm, not a miss.
 
@@ -119,8 +119,8 @@ Unit tests: `npm test` (Vitest, 95 tests across every core module, the API helpe
 
 - `/anm` reads **this browser's** data only; production would sync to a server.
 - Accuracy on real rural audio is **untested**; all demo clips are **scripted – not captured** (each record shows its source).
-- Live Sarvam request/response field names follow the public docs and sit in one adapter (`src/lib/server/providers/sarvam.ts`), but were not exercised against the live API in this build.
-- Spoken prompts use the browser voice until `npm run make-audio` is run with a key.
+- Live Sarvam STT, TTS and `sarvam-105b` extraction were exercised end to end with Sarvam-generated Hindi audio (not a real ASHA recording).
+- `sarvam-105b` occasionally returns every field empty; the server retries once, and empty fields are then gap-filled by the rule-based extractor (same evidence check) or asked as follow-ups.
 - The keyless heuristic understands common romanised phrasings, not every dialect.
 
 ## 9. Sources

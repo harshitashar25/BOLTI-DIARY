@@ -112,3 +112,19 @@ describe("live keyless path (browser speech, Devanagari output)", () => {
     expect(parseYesNo("नहीं")).toBe(false);
   });
 });
+
+describe("LLM gap-fill from the rule-based extractor", () => {
+  it("fills an empty LLM field with an evidence-checked rule value, never overwrites", () => {
+    const t = "Pooja ka baby bahut sust hai, dheela pad gaya, jhatke aaye the";
+    const s = runTranscript(t, {
+      beneficiaries: seed.beneficiaries,
+      today,
+      extractor: "llm-result",
+      extraction: { convulsions: { value: true, confidence: 0.9, evidence: "jhatke" } },
+    });
+    expect(s.fields.lethargy_or_limp).toMatchObject({ value: true, flags: ["rules_fill"] });
+    expect(s.disagreements).toEqual([]);
+    expect(s.hits.map((h) => h.ruleId)).toContain("HBNC-N11-LETHARGY");
+    expect(s.fields.convulsions.flags).not.toContain("rules_fill");
+  });
+});
