@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/client/db";
+import { useLiveMode } from "@/lib/client/api";
 import { schemaFor } from "@/lib/core/schemas";
 import { HBNC_COLUMNS, ANC_COLUMNS } from "@/lib/core/csv";
 import { fmtValue } from "@/components/format";
@@ -11,6 +12,7 @@ import { DISCLAIMER } from "@/lib/i18n/hi";
 export default function PrintPage({ params }: { params: { id: string } }) {
   const id = decodeURIComponent(params.id);
   const visit = useLiveQuery(() => db().visits.get(id), [id]);
+  const live = useLiveMode();
   if (!visit) return <p className="p-4">…</p>;
   const schema = schemaFor(visit.type);
   const cols = (visit.type === "HBNC" ? HBNC_COLUMNS : ANC_COLUMNS).filter(
@@ -45,7 +47,7 @@ export default function PrintPage({ params }: { params: { id: string } }) {
           {String(visit.fields.ward?.value ?? "—")} · तारीख़: {String(visit.fields.visitDate?.value ?? "")}
         </p>
         <p className="text-xs">
-          डेमो: सिर्फ़ नकली (synthetic) डेटा · Record {visit.id} · {visit.status}
+          {live === false ? "डेमो: सिर्फ़ नकली (synthetic) डेटा · " : ""}Record {visit.id} · {visit.status}
         </p>
       </header>
       <table className="w-full border-collapse">

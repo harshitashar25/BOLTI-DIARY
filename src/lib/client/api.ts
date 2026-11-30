@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import type { ExtractedFields, VisitType } from "@/lib/core/types";
 import { spokenFields } from "@/lib/core/schemas";
 
@@ -82,4 +83,17 @@ export async function extractFields(
   }
   if (!r.ok) throw await errOf(r);
   return r.json();
+}
+
+/** true once /api/health confirms a Sarvam key (live mode); null while unknown. */
+export function useLiveMode(): boolean | null {
+  const [live, setLive] = useState<boolean | null>(healthCache ? healthCache.keys.sarvam : null);
+  useEffect(() => {
+    let on = true;
+    void getHealth().then((h) => on && setLive(!!h?.keys.sarvam));
+    return () => {
+      on = false;
+    };
+  }, []);
+  return live;
 }

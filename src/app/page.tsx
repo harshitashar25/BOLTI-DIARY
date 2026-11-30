@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/client/db";
 import { getSetting, setSetting } from "@/lib/client/settings";
-import { getHealth, type Health } from "@/lib/client/api";
+import { getHealth, useLiveMode, type Health } from "@/lib/client/api";
 import { todayStr } from "@/lib/client/seed";
 import { addDays, toUtcMs } from "@/lib/core/dates";
 import { ASHA } from "@/lib/core/seedData";
@@ -69,6 +69,8 @@ export default function Home() {
   const drafts = visits.filter((v) => v.status !== "confirmed");
   const benName = (id: string | null) => bens.find((b) => b.id === id)?.labelHi ?? "परिवार नहीं चुना";
 
+  const live = useLiveMode();
+
   const startMic = async () => {
     await unlockAudio();
     if (!settings?.consent) return setConsentOpen(true);
@@ -131,7 +133,9 @@ export default function Home() {
             <br />
             <span className="text-xs">Key not set – Demo Mode chalaiye</span>
             <br />
-            <span className="text-xs">🎤 माइक फिर भी चलेगा: Chrome की आवाज़-पहचान (Browser STT, demo only)</span>
+            <span className="text-xs">
+              🎤 माइक फिर भी चलेगा: Chrome की आवाज़-पहचान (Browser STT, demo only)
+            </span>
           </Banner>
         )}
 
@@ -140,15 +144,17 @@ export default function Home() {
           <p className="text-center text-sm text-gray-600">
             विज़िट के बारे में 45 सेकंड तक बोलिए – नाम, वार्ड, वज़न, बुखार, दूध, साँस…
           </p>
-          <button
-            className="btn min-h-[60px] w-full rounded-full border-4 border-warn bg-warn-light text-lg font-extrabold tracking-wide text-amber-900"
-            onClick={() => {
-              void unlockAudio();
-              setDemoOpen(true);
-            }}
-          >
-            ▶ DEMO MODE
-          </button>
+          {live === false && (
+            <button
+              className="btn min-h-[60px] w-full rounded-full border-4 border-warn bg-warn-light text-lg font-extrabold tracking-wide text-amber-900"
+              onClick={() => {
+                void unlockAudio();
+                setDemoOpen(true);
+              }}
+            >
+              ▶ DEMO MODE
+            </button>
+          )}
         </div>
 
         {drafts.length > 0 && (
@@ -220,10 +226,10 @@ export default function Home() {
             className="btn-outline"
             onClick={() => {
               setConsentOpen(false);
-              setDemoOpen(true);
+              if (live === false) setDemoOpen(true);
             }}
           >
-            नहीं – DEMO MODE
+            {live === false ? "नहीं – DEMO MODE" : "नहीं"}
           </button>
         </div>
       </Sheet>

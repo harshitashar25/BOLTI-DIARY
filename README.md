@@ -33,6 +33,8 @@ One Sarvam key covers speech-to-text (`saaras:v4`, `translit` mode), extraction 
 
 **Live mic without any key:** in Chrome/Edge the mic falls back to the browser's own speech recognition (`hi-IN`) for the visit, the follow-up answers and the spoken "हाँ". It is labelled *Browser STT (Chrome, demo only)*; note that Chrome sends that audio to Google's speech service, so it is for demos with synthetic data only. Step-by-step recording guide: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
+When a Sarvam key is set (live mode), the synthetic-data banner and the DEMO MODE button are hidden; without a key they are always shown.
+
 Pre-recorded prompts: `SARVAM_API_KEY=… npm run make-audio` writes `public/audio/<id>.wav` and `manifest.json`. All 29 phrases are generated with Sarvam `bulbul:v3` and committed; without them the app falls back to the browser's `speechSynthesis`. Text is always shown on screen too.
 
 ## 3. 60-second demo

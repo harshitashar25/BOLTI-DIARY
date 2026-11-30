@@ -1,6 +1,11 @@
+"use client";
 import { SYNTHETIC_BANNER } from "@/lib/i18n/hi";
+import { useLiveMode } from "@/lib/client/api";
 
+/** Shown in keyless/demo runs only; hidden once a Sarvam key is configured (live mode). */
 export function SyntheticBanner() {
+  const live = useLiveMode();
+  if (live !== false) return null;
   return (
     <div role="note" className="bg-warn-light px-4 py-1.5 text-center text-sm font-semibold text-amber-900">
       ⚠ {SYNTHETIC_BANNER}

@@ -24,6 +24,8 @@ If recognition mishears a follow-up answer, use the tap buttons under the questi
 
 ## Part B: offline DEMO MODE (no mic, no network, no keys)
 
+DEMO MODE and the synthetic-data banner only appear when **no** Sarvam key is set. To record Part B, start without `.env` (e.g. rename it to `.env.off`) and restart Docker.
+
 Home → **▶ DEMO MODE**:
 
 - **Clip A**: the same story replayed: 1 question → red alert → read-back → tap **हाँ**.
