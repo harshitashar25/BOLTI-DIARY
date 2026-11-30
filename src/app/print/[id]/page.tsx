@@ -13,7 +13,9 @@ export default function PrintPage({ params }: { params: { id: string } }) {
   const visit = useLiveQuery(() => db().visits.get(id), [id]);
   if (!visit) return <p className="p-4">…</p>;
   const schema = schemaFor(visit.type);
-  const cols = (visit.type === "HBNC" ? HBNC_COLUMNS : ANC_COLUMNS).filter((c) => !["recordId", "status", "sttProvider"].includes(c));
+  const cols = (visit.type === "HBNC" ? HBNC_COLUMNS : ANC_COLUMNS).filter(
+    (c) => !["recordId", "status", "sttProvider"].includes(c),
+  );
   const labelOf = (c: string) => {
     const d = schema.fields.find((f) => f.id === c) ?? schema.derived.find((f) => f.id === c);
     return d ? `${d.labelHi} / ${d.labelEn}` : c === "alerts" ? "ख़तरे / Alerts" : c;
@@ -39,10 +41,12 @@ export default function PrintPage({ params }: { params: { id: string } }) {
           {schema.titleHi} रजिस्टर · {schema.titleEn} register
         </h1>
         <p>
-          आशा / ASHA: {ASHA.nameHi} ({ASHA.name}, {ASHA.id}) · गाँव: {ASHA.village} · वार्ड: {String(visit.fields.ward?.value ?? "—")} ·
-          तारीख़: {String(visit.fields.visitDate?.value ?? "")}
+          आशा / ASHA: {ASHA.nameHi} ({ASHA.name}, {ASHA.id}) · गाँव: {ASHA.village} · वार्ड:{" "}
+          {String(visit.fields.ward?.value ?? "—")} · तारीख़: {String(visit.fields.visitDate?.value ?? "")}
         </p>
-        <p className="text-xs">डेमो: सिर्फ़ नकली (synthetic) डेटा · Record {visit.id} · {visit.status}</p>
+        <p className="text-xs">
+          डेमो: सिर्फ़ नकली (synthetic) डेटा · Record {visit.id} · {visit.status}
+        </p>
       </header>
       <table className="w-full border-collapse">
         <tbody>

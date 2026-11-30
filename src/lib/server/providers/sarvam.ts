@@ -28,7 +28,12 @@ export async function sarvamTranscribe(
       fd.append("file", wav, "audio.wav");
       fd.append("model", opts.model);
       fd.append("mode", opts.mode);
-      const r = await fetch(STT_URL, { method: "POST", headers: { "api-subscription-key": opts.apiKey }, body: fd, signal });
+      const r = await fetch(STT_URL, {
+        method: "POST",
+        headers: { "api-subscription-key": opts.apiKey },
+        body: fd,
+        signal,
+      });
       if (!r.ok) throw new UpstreamError("upstream_error");
       const j = (await r.json()) as { transcript?: string };
       if (typeof j.transcript !== "string") throw new UpstreamError("upstream_error");
@@ -42,7 +47,10 @@ export async function sarvamTranscribe(
   }
 }
 
-export async function sarvamTts(text: string, opts: { apiKey: string; model: string; timeoutMs?: number }): Promise<Uint8Array> {
+export async function sarvamTts(
+  text: string,
+  opts: { apiKey: string; model: string; timeoutMs?: number },
+): Promise<Uint8Array> {
   return withTimeout(opts.timeoutMs ?? 15000, async (signal) => {
     const r = await fetch(TTS_URL, {
       method: "POST",

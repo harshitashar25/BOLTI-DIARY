@@ -128,7 +128,10 @@ export async function logDebug(event: string, detail?: string) {
     await d.debugLog.add({ ts: Date.now(), event, detail });
     const n = await d.debugLog.count();
     if (n > 200) {
-      const old = await d.debugLog.orderBy("id").limit(n - 200).primaryKeys();
+      const old = await d.debugLog
+        .orderBy("id")
+        .limit(n - 200)
+        .primaryKeys();
       await d.debugLog.bulkDelete(old as number[]);
     }
   } catch {

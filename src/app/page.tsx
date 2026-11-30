@@ -38,7 +38,9 @@ export default function Home() {
   const bens = useLiveQuery(() => db().beneficiaries.toArray(), [], []);
   const visits = useLiveQuery(() => db().visits.orderBy("createdAt").reverse().toArray(), [], []);
   const waiting = useLiveQuery(
-    async () => (await db().pendingAudio.toArray()).filter((a) => a.context.kind === "visit" && !a.context.visitId).length,
+    async () =>
+      (await db().pendingAudio.toArray()).filter((a) => a.context.kind === "visit" && !a.context.visitId)
+        .length,
     [],
     0,
   );
@@ -60,7 +62,9 @@ export default function Home() {
   const ws = weekStart(today);
   const we = addDays(ws, 6);
   const weekDue = due.filter((x) => x.date >= ws && x.date <= we);
-  const weekDone = visits.filter((v) => v.status === "confirmed" && v.state.meta.today >= ws && v.state.meta.today <= we).length;
+  const weekDone = visits.filter(
+    (v) => v.status === "confirmed" && v.state.meta.today >= ws && v.state.meta.today <= we,
+  ).length;
   const openToday = due.filter((x) => !x.done && x.date <= today);
   const drafts = visits.filter((v) => v.status !== "confirmed");
   const benName = (id: string | null) => bens.find((b) => b.id === id)?.labelHi ?? "परिवार नहीं चुना";
@@ -78,8 +82,8 @@ export default function Home() {
       <main className="mx-auto grid grid-cols-1 max-w-md gap-4 p-4 pb-16">
         {settings && !settings.dismissed && (
           <Banner tone="info" onClose={() => void setSetting("consentBannerDismissed", true)}>
-            माइक और आवाज़-सेवा (Sarvam) इस्तेमाल करने से पहले सहमति चाहिए। आवाज़ सिर्फ़ लिखने के लिए भेजी जाती है और रिकॉर्ड सेव होते ही मिटा दी
-            जाती है।{" "}
+            माइक और आवाज़-सेवा (Sarvam) इस्तेमाल करने से पहले सहमति चाहिए। आवाज़ सिर्फ़ लिखने के लिए भेजी जाती है और रिकॉर्ड
+            सेव होते ही मिटा दी जाती है।{" "}
             {!settings.consent && (
               <button
                 className="btn mt-1 min-h-tap bg-brand px-4 text-white"
@@ -97,7 +101,11 @@ export default function Home() {
         <div>
           <p className="text-gray-600">
             नमस्ते, {ASHA.nameHi} 🙏{" "}
-            <button className="min-h-tap min-w-tap text-xl" aria-label="सुनिए" onClick={() => void playPhrase("welcome")}>
+            <button
+              className="min-h-tap min-w-tap text-xl"
+              aria-label="सुनिए"
+              onClick={() => void playPhrase("welcome")}
+            >
               🔊
             </button>
           </p>
@@ -112,7 +120,9 @@ export default function Home() {
             📒 इस हफ़्ते: {weekDone}/{Math.max(weekDue.length, weekDone)} visits documented
           </span>
           {!online && <span className="chip bg-gray-200 text-gray-800">📴 ऑफ़लाइन</span>}
-          {waiting > 0 && <span className="chip bg-warn-light text-amber-900">⏳ {waiting} visits waiting</span>}
+          {waiting > 0 && (
+            <span className="chip bg-warn-light text-amber-900">⏳ {waiting} visits waiting</span>
+          )}
         </div>
 
         {health && !health.keys.sarvam && (
@@ -125,7 +135,9 @@ export default function Home() {
 
         <div className="card flex flex-col items-center gap-4 py-6">
           <MicButton onClick={() => void startMic()} />
-          <p className="text-center text-sm text-gray-600">विज़िट के बारे में 45 सेकंड तक बोलिए – नाम, वार्ड, वज़न, बुखार, दूध, साँस…</p>
+          <p className="text-center text-sm text-gray-600">
+            विज़िट के बारे में 45 सेकंड तक बोलिए – नाम, वार्ड, वज़न, बुखार, दूध, साँस…
+          </p>
           <button
             className="btn min-h-[60px] w-full rounded-full border-4 border-warn bg-warn-light text-lg font-extrabold tracking-wide text-amber-900"
             onClick={() => {
@@ -163,7 +175,9 @@ export default function Home() {
                 </span>
                 <div className="flex-1">
                   <p className="font-semibold">{d.labelHi}</p>
-                  <p className="text-xs text-gray-500">{d.type === "HBNC" ? "HBNC – नवजात विज़िट" : "ANC – गर्भवती विज़िट"}</p>
+                  <p className="text-xs text-gray-500">
+                    {d.type === "HBNC" ? "HBNC – नवजात विज़िट" : "ANC – गर्भवती विज़िट"}
+                  </p>
                 </div>
                 <span className="chip bg-gray-100 text-gray-700">बाक़ी</span>
               </li>
@@ -184,7 +198,10 @@ export default function Home() {
 
       <DemoSheet open={demoOpen} onClose={() => setDemoOpen(false)} />
       <Sheet open={consentOpen} onClose={() => setConsentOpen(false)} title="सहमति (Consent)">
-        <p>माइक से आपकी आवाज़ रिकॉर्ड होगी और लिखने के लिए Sarvam (भारत) को भेजी जाएगी। रिकॉर्ड सेव होते ही आवाज़ मिटा दी जाएगी। सिर्फ़ नकली डेमो डेटा बोलिए।</p>
+        <p>
+          माइक से आपकी आवाज़ रिकॉर्ड होगी और लिखने के लिए Sarvam (भारत) को भेजी जाएगी। रिकॉर्ड सेव होते ही आवाज़ मिटा दी
+          जाएगी। सिर्फ़ नकली डेमो डेटा बोलिए।
+        </p>
         <div className="mt-4 grid gap-2">
           <button
             className="btn-primary"

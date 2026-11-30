@@ -5,8 +5,19 @@ import clipA from "../public/demo/clipA.json";
 import clipB from "../public/demo/clipB.json";
 
 const A = clipA.transcriptRaw;
-const run = (raw: string, id: string, value: unknown, evidence: string | null, type: "HBNC" | "ANC" = "HBNC") =>
-  checkEvidence({ [id]: { value: value as never, confidence: 0.9, evidence } }, raw, normaliseTranscript(raw), type);
+const run = (
+  raw: string,
+  id: string,
+  value: unknown,
+  evidence: string | null,
+  type: "HBNC" | "ANC" = "HBNC",
+) =>
+  checkEvidence(
+    { [id]: { value: value as never, confidence: 0.9, evidence } },
+    raw,
+    normaliseTranscript(raw),
+    type,
+  );
 
 describe("evidence", () => {
   it("clip A weight passes", () => {

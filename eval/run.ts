@@ -30,7 +30,9 @@ const cases: Case[] = fs
 async function runMode(mode: "heuristic" | "llm") {
   const cfg = getLlmConfig();
   if (mode === "llm" && !cfg) {
-    console.log("EVAL_LLM=1 but no LLM key set (LLM_API_KEY+LLM_BASE_URL or SARVAM_API_KEY). Skipping LLM row.");
+    console.log(
+      "EVAL_LLM=1 but no LLM key set (LLM_API_KEY+LLM_BASE_URL or SARVAM_API_KEY). Skipping LLM row.",
+    );
     return null;
   }
   let fieldTotal = 0;
@@ -63,7 +65,8 @@ async function runMode(mode: "heuristic" | "llm") {
     for (const [id, want] of Object.entries(c.expected.fields)) {
       fieldTotal++;
       const got = s.fields[id]?.value ?? null;
-      const eq = typeof want === "number" && typeof got === "number" ? Math.abs(want - got) < 0.001 : got === want;
+      const eq =
+        typeof want === "number" && typeof got === "number" ? Math.abs(want - got) < 0.001 : got === want;
       if (eq) fieldOk++;
       else caseOk = false;
     }
@@ -91,7 +94,9 @@ async function runMode(mode: "heuristic" | "llm") {
   const rows = [await runMode("heuristic")];
   if (process.env.EVAL_LLM === "1") rows.push(await runMode("llm"));
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
-  console.log("| extractor | cases | fieldAccuracy | redRecall | redPrecision | unsafeMiss | failing cases |");
+  console.log(
+    "| extractor | cases | fieldAccuracy | redRecall | redPrecision | unsafeMiss | failing cases |",
+  );
   console.log("|---|---|---|---|---|---|---|");
   for (const r of rows) {
     if (!r) continue;

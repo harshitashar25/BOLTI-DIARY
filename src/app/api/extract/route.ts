@@ -49,6 +49,9 @@ export async function POST(req: Request) {
     const code = e instanceof UpstreamError ? e.code : "upstream_error";
     const status = code === "timeout" ? 504 : 502;
     logRequest(ROUTE, status, t0, cfg.provider);
-    return apiError(code === "timeout" ? "timeout" : code === "invalid_output" ? "invalid_output" : "upstream_error", status);
+    return apiError(
+      code === "timeout" ? "timeout" : code === "invalid_output" ? "invalid_output" : "upstream_error",
+      status,
+    );
   }
 }

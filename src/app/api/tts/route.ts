@@ -27,7 +27,10 @@ export async function POST(req: Request) {
   try {
     const bytes = await sarvamTts(text, { apiKey: env.sarvamKey, model: env.ttsModel });
     logRequest(ROUTE, 200, t0, "sarvam");
-    return new Response(new Blob([bytes as unknown as ArrayBuffer]), { status: 200, headers: { "content-type": "audio/wav", "cache-control": "no-store" } });
+    return new Response(new Blob([bytes as unknown as ArrayBuffer]), {
+      status: 200,
+      headers: { "content-type": "audio/wav", "cache-control": "no-store" },
+    });
   } catch {
     logRequest(ROUTE, 502, t0, "sarvam");
     return apiError("upstream_error", 502);

@@ -86,7 +86,12 @@ export function parseYesNo(answer: string): boolean | null {
   const t = tokenize(romaniseDevanagari(answer));
   if (hasNeg(t)) return false;
   const joined = ` ${t.join(" ")} `;
-  if (t.some((x) => YES.has(x)) || joined.includes(" ho raha ") || joined.includes(" ho rahi ") || joined.includes(" aa raha "))
+  if (
+    t.some((x) => YES.has(x)) ||
+    joined.includes(" ho raha ") ||
+    joined.includes(" ho rahi ") ||
+    joined.includes(" aa raha ")
+  )
     return true;
   return null;
 }
@@ -103,15 +108,20 @@ export function parseFeedingAnswer(answer: string): string | null {
   const t = tokenize(romaniseDevanagari(answer));
   if (t.includes("kam") || t.includes("thoda")) return "poor";
   if (hasNeg(t)) return "not_feeding";
-  if (parseYesNo(answer) === true || t.some((x) => ["theek", "thik", "achhe", "acche", "achha", "accha"].includes(x)))
+  if (
+    parseYesNo(answer) === true ||
+    t.some((x) => ["theek", "thik", "achhe", "acche", "achha", "accha"].includes(x))
+  )
     return "feeding_well";
   return null;
 }
 
 export function parseUnitAnswer(answer: string): "F" | "C" | null {
   const t = tokenize(romaniseDevanagari(answer));
-  if (t.some((x) => ["fahrenheit", "farenhite", "farenheit", "f", "farenhait", "fahrenhait"].includes(x))) return "F";
-  if (t.some((x) => ["celsius", "c", "selsius", "celcius", "sentigrade", "centigrade"].includes(x))) return "C";
+  if (t.some((x) => ["fahrenheit", "farenhite", "farenheit", "f", "farenhait", "fahrenhait"].includes(x)))
+    return "F";
+  if (t.some((x) => ["celsius", "c", "selsius", "celcius", "sentigrade", "centigrade"].includes(x)))
+    return "C";
   return null;
 }
 
@@ -193,7 +203,8 @@ export function parseAnswer(
     case "q_sweep": {
       const found = detectSigns(answer, SWEEP_FIELDS);
       if (Object.keys(found).length) {
-        for (const [id, x] of Object.entries(found)) r.set[id] = { value: x.value, evidence: x.evidence, confidence: CONF };
+        for (const [id, x] of Object.entries(found))
+          r.set[id] = { value: x.value, evidence: x.evidence, confidence: CONF };
         r.understood = true;
       } else if (hasNeg(tokenize(romaniseDevanagari(answer)))) {
         for (const id of SWEEP_FIELDS) {

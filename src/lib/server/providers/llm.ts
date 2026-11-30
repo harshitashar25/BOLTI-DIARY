@@ -58,7 +58,8 @@ export function sanitiseExtraction(raw: string, defs: SpokenFieldDef[]): Extract
         const n = typeof value === "number" ? value : Number(value);
         value = Number.isFinite(n) ? n : null;
       } else if (d.type === "boolean") {
-        value = typeof value === "boolean" ? value : value === "true" ? true : value === "false" ? false : null;
+        value =
+          typeof value === "boolean" ? value : value === "true" ? true : value === "false" ? false : null;
       } else if (d.type === "enum") {
         value = d.enum?.includes(String(value)) ? String(value) : null;
       } else value = String(value);
@@ -68,7 +69,11 @@ export function sanitiseExtraction(raw: string, defs: SpokenFieldDef[]): Extract
   return out; // unknown fields dropped
 }
 
-async function chat(cfg: LlmConfig, messages: { role: string; content: string }[], timeoutMs: number): Promise<string> {
+async function chat(
+  cfg: LlmConfig,
+  messages: { role: string; content: string }[],
+  timeoutMs: number,
+): Promise<string> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (cfg.authHeader === "authorization") headers.authorization = `Bearer ${cfg.apiKey}`;
   else headers["api-subscription-key"] = cfg.apiKey;

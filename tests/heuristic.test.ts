@@ -21,7 +21,8 @@ describe("heuristic", () => {
   });
   it("clip A matches the scripted extraction", () => {
     const r = heuristicExtract(clipA.transcriptRaw, "HBNC");
-    for (const [id, f] of Object.entries(clipA.extraction.fields)) expect([id, r[id].value]).toEqual([id, f.value]);
+    for (const [id, f] of Object.entries(clipA.extraction.fields))
+      expect([id, r[id].value]).toEqual([id, f.value]);
   });
   it("clip B (ANC)", () => {
     const r = heuristicExtract(clipB.transcriptRaw, "ANC");
@@ -63,6 +64,8 @@ describe("crosscheck", () => {
   });
   it("agreement → none", () => {
     const h = heuristicExtract("jhatke nahi", "HBNC");
-    expect(crossCheck({ convulsions: { value: false, confidence: 0.9, evidence: "jhatke nahi" } }, h)).toEqual([]);
+    expect(
+      crossCheck({ convulsions: { value: false, confidence: 0.9, evidence: "jhatke nahi" } }, h),
+    ).toEqual([]);
   });
 });

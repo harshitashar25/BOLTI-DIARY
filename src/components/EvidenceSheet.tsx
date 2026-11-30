@@ -45,7 +45,8 @@ export function EvidenceSheet({
   if (!def) return null;
   const ev = field?.evidence ?? null;
   const inRaw = ev ? transcriptRaw.toLowerCase().includes(ev.toLowerCase()) : false;
-  const shown = ev && !inRaw && transcriptNorm.toLowerCase().includes(ev.toLowerCase()) ? transcriptNorm : transcriptRaw;
+  const shown =
+    ev && !inRaw && transcriptNorm.toLowerCase().includes(ev.toLowerCase()) ? transcriptNorm : transcriptRaw;
   const src = sourceIcon(field);
   const save = (v: FieldValue) => {
     onSave(v);
@@ -67,7 +68,9 @@ export function EvidenceSheet({
           शायद फ़ारेनहाइट था – सेल्सियस में लगभग {field.suggestion} °C (अपने-आप नहीं बदला गया)
         </p>
       )}
-      {field?.flags?.length ? <p className="mt-1 text-xs text-gray-500">flags: {field.flags.join(", ")}</p> : null}
+      {field?.flags?.length ? (
+        <p className="mt-1 text-xs text-gray-500">flags: {field.flags.join(", ")}</p>
+      ) : null}
       <h3 className="mt-4 text-sm font-semibold text-gray-600">आपने क्या कहा (पूरा ट्रांसक्रिप्ट)</h3>
       <p className="mt-1 rounded-xl bg-gray-50 p-3 leading-relaxed">{highlight(shown, ev)}</p>
       {field?.source === "followup" && ev && (
@@ -75,7 +78,9 @@ export function EvidenceSheet({
           सवाल का जवाब: <mark className="rounded bg-yellow-200 px-1">{ev}</mark>
         </p>
       )}
-      {!ev && field?.source !== "manual" && <p className="mt-2 text-sm text-gray-500">यह बात रिकॉर्डिंग में नहीं मिली।</p>}
+      {!ev && field?.source !== "manual" && (
+        <p className="mt-2 text-sm text-gray-500">यह बात रिकॉर्डिंग में नहीं मिली।</p>
+      )}
 
       <h3 className="mt-5 text-sm font-semibold text-gray-600">बदलें (manual)</h3>
       {def.type === "boolean" && (

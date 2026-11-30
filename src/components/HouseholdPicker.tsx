@@ -24,7 +24,14 @@ export function HouseholdPicker({
     if (!s) return beneficiaries;
     return beneficiaries
       .map((b) => {
-        const names = [b.displayName, b.displayNameHi, b.motherName ?? "", b.motherNameHi ?? "", ...b.aliases, `ward ${b.ward}`];
+        const names = [
+          b.displayName,
+          b.displayNameHi,
+          b.motherName ?? "",
+          b.motherNameHi ?? "",
+          ...b.aliases,
+          `ward ${b.ward}`,
+        ];
         const score = Math.max(
           ...names.map((n) => {
             const nl = n.toLowerCase();

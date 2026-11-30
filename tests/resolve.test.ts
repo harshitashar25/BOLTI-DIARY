@@ -8,7 +8,8 @@ const R = (s: string) => resolveBeneficiary(normaliseTranscript(s), bens);
 
 describe("resolve", () => {
   it("Meena is unique", () => expect(R("Meena ke ghar gayi thi").beneficiaryId).toBe("pw-0301"));
-  it("Ward 3 wali Sunita selects ward 3", () => expect(R("Ward 3 wali Sunita ke ghar gayi").beneficiaryId).toBe("nb-0102"));
+  it("Ward 3 wali Sunita selects ward 3", () =>
+    expect(R("Ward 3 wali Sunita ke ghar gayi").beneficiaryId).toBe("nb-0102"));
   it("Sunita ke ghar → ambiguity of 2", () => {
     const r = R("Sunita ke ghar gayi, baby saat din ka hai");
     expect(r.beneficiaryId).toBeNull();

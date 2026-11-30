@@ -9,7 +9,11 @@ function num(v: unknown): string | null {
   return typeof v === "number" ? String(Math.round(v * 10) / 10) : null;
 }
 
-export function hasUnresolvedDanger(fields: RecordFields, type: VisitType, cannotCheck: string[] = []): boolean {
+export function hasUnresolvedDanger(
+  fields: RecordFields,
+  type: VisitType,
+  cannotCheck: string[] = [],
+): boolean {
   if (cannotCheck.length) return true;
   return schemaFor(type).fields.some((d) => {
     if (!d.required || !d.dangerRelevant) return false;

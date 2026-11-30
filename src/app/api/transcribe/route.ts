@@ -52,7 +52,11 @@ export async function POST(req: Request) {
   }
   if (canWhisper) {
     try {
-      const transcript = await whisperTranscribe(audio, { groqKey: env.groqKey, openaiKey: env.openaiKey, timeoutMs: env.sttTimeoutMs });
+      const transcript = await whisperTranscribe(audio, {
+        groqKey: env.groqKey,
+        openaiKey: env.openaiKey,
+        timeoutMs: env.sttTimeoutMs,
+      });
       logRequest(ROUTE, 200, t0, "whisper-fallback");
       return NextResponse.json({ transcript, provider: "whisper-fallback", durationSec });
     } catch (e) {

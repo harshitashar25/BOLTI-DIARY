@@ -8,8 +8,12 @@ describe("audio (pure parts)", () => {
   it("quality gate", () => {
     expect(qualityGate({ speechSec: 1.4, meanRms: 0.009, clipRatio: 0 }).ok).toBe(false);
     expect(qualityGate({ speechSec: 5, meanRms: 0.05, clipRatio: 0.31 }).reasons).toEqual(["clipped"]);
-    expect(qualityGate({ speechSec: 5, meanRms: 0.05, clipRatio: 0 }, "haan ward uuu").reasons).toEqual(["few_words"]);
-    expect(qualityGate({ speechSec: 5, meanRms: 0.05, clipRatio: 0 }, "ek do teen char paanch").ok).toBe(true);
+    expect(qualityGate({ speechSec: 5, meanRms: 0.05, clipRatio: 0 }, "haan ward uuu").reasons).toEqual([
+      "few_words",
+    ]);
+    expect(qualityGate({ speechSec: 5, meanRms: 0.05, clipRatio: 0 }, "ek do teen char paanch").ok).toBe(
+      true,
+    );
   });
   it("wav header/duration", () => {
     const b = encodeWav(new Float32Array(16000), 16000);

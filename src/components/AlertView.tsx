@@ -43,12 +43,19 @@ export function AlertView({
             </li>
           ))}
         </ol>
-        <p className="mt-4 rounded-2xl bg-white p-3 text-center text-xl font-extrabold text-danger">{ALERT_ACTION}</p>
+        <p className="mt-4 rounded-2xl bg-white p-3 text-center text-xl font-extrabold text-danger">
+          {ALERT_ACTION}
+        </p>
         <div className="mt-4 grid gap-3">
           <a href={telHref} className="btn min-h-[64px] bg-white text-lg text-danger">
             📞 एएनएम को कॉल करें
           </a>
-          <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn min-h-[64px] bg-[#128C7E] text-lg text-white">
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn min-h-[64px] bg-[#128C7E] text-lg text-white"
+          >
             💬 WhatsApp से भेजें
           </a>
           <button className="btn border-2 border-white text-white" onClick={onReplay}>

@@ -10,7 +10,16 @@ const ctx = { beneficiaries: seed.beneficiaries, today: "2026-11-30", extractor:
 
 describe("followups", () => {
   it("cap of 3 and HBNC order", () => {
-    const f = validateRecord(rec({ temperature_c: null, feeding_status: null, fast_breathing: null, weight_kg: null, convulsions: null }), "HBNC");
+    const f = validateRecord(
+      rec({
+        temperature_c: null,
+        feeding_status: null,
+        fast_breathing: null,
+        weight_kg: null,
+        convulsions: null,
+      }),
+      "HBNC",
+    );
     const q = buildFollowupQueue(f, "HBNC", [], [], 0);
     expect(q.map((x) => x.questionId)).toEqual(["q_temp", "q_feeding", "q_breathing"]);
     expect(buildFollowupQueue(f, "HBNC", [], [], 2)).toHaveLength(1);
@@ -20,19 +29,52 @@ describe("followups", () => {
     const f = validateRecord(rec({ temperature_c: 100, feeding_status: null }), "HBNC");
     f.temperature_c.evidence = "100 degree";
     const v = validateRecord(f, "HBNC");
-    const q = buildFollowupQueue(v, "HBNC", [{ fieldId: "convulsions", heuristicValue: true, llmValue: null, evidence: "jhatke" }], [], 0);
+    const q = buildFollowupQueue(
+      v,
+      "HBNC",
+      [{ fieldId: "convulsions", heuristicValue: true, llmValue: null, evidence: "jhatke" }],
+      [],
+      0,
+    );
     expect(q.map((x) => x.questionId)).toEqual(["q_unit", "q_sweep", "q_feeding"]);
   });
   it("ANC order", () => {
-    const f = validateRecord(rec({ bp_systolic: null, bp_diastolic: null, gestation_months: null, severe_headache: null, blurred_vision: null, vaginal_bleeding: null, swelling_face_hands: null }, null), "ANC");
-    expect(buildFollowupQueue(f, "ANC", [], [], 0).map((x) => x.questionId)).toEqual(["q_bp", "q_months", "q_headache"]);
-    expect(buildFollowupQueue(f, "ANC", [], ["q_bp", "q_months", "q_headache"], 0).map((x) => x.questionId)).toEqual(["q_bleeding", "q_swelling"]);
+    const f = validateRecord(
+      rec(
+        {
+          bp_systolic: null,
+          bp_diastolic: null,
+          gestation_months: null,
+          severe_headache: null,
+          blurred_vision: null,
+          vaginal_bleeding: null,
+          swelling_face_hands: null,
+        },
+        null,
+      ),
+      "ANC",
+    );
+    expect(buildFollowupQueue(f, "ANC", [], [], 0).map((x) => x.questionId)).toEqual([
+      "q_bp",
+      "q_months",
+      "q_headache",
+    ]);
+    expect(
+      buildFollowupQueue(f, "ANC", [], ["q_bp", "q_months", "q_headache"], 0).map((x) => x.questionId),
+    ).toEqual(["q_bleeding", "q_swelling"]);
   });
-  const short = "Ward 3 wali Sunita ke ghar gayi, baby saat din ka hai, wajan do point teen kilo, doodh theek pee raha hai.";
+  const short =
+    "Ward 3 wali Sunita ke ghar gayi, baby saat din ka hai, wajan do point teen kilo, doodh theek pee raha hai.";
   it("sweep 'nahi' sets the five sweep fields false", () => {
     let s = runTranscript(short, ctx);
     s = applyFollowupAnswer(s, "q_sweep", "nahi");
-    for (const id of ["chest_indrawing", "convulsions", "lethargy_or_limp", "yellow_palms_soles", "umbilical_pus_redness"]) {
+    for (const id of [
+      "chest_indrawing",
+      "convulsions",
+      "lethargy_or_limp",
+      "yellow_palms_soles",
+      "umbilical_pus_redness",
+    ]) {
       expect(s.fields[id].value).toBe(false);
       expect(s.fields[id].source).toBe("followup");
     }

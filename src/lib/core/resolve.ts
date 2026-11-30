@@ -72,10 +72,57 @@ function nameScore(windows: string[], names: string[]): number {
 
 // Common Hindi/Hinglish function words never count as name candidates ("mein" ~ "mina").
 const STOP = new Set([
-  "mein", "main", "me", "hai", "hain", "tha", "thi", "the", "ke", "ki", "ka", "ko", "se", "par", "aur", "nahi",
-  "gayi", "gaya", "gai", "ghar", "wali", "wala", "vali", "baby", "bachcha", "bachche", "raha", "rahi", "theek",
-  "thoda", "lag", "ward", "din", "kilo", "wajan", "doodh", "saans", "tez", "peela", "sust", "mavaad", "naabhi",
-  "bhi", "abhi", "kuch", "sab", "haan", "dekha", "mila", "pee", "garam",
+  "mein",
+  "main",
+  "me",
+  "hai",
+  "hain",
+  "tha",
+  "thi",
+  "the",
+  "ke",
+  "ki",
+  "ka",
+  "ko",
+  "se",
+  "par",
+  "aur",
+  "nahi",
+  "gayi",
+  "gaya",
+  "gai",
+  "ghar",
+  "wali",
+  "wala",
+  "vali",
+  "baby",
+  "bachcha",
+  "bachche",
+  "raha",
+  "rahi",
+  "theek",
+  "thoda",
+  "lag",
+  "ward",
+  "din",
+  "kilo",
+  "wajan",
+  "doodh",
+  "saans",
+  "tez",
+  "peela",
+  "sust",
+  "mavaad",
+  "naabhi",
+  "bhi",
+  "abhi",
+  "kuch",
+  "sab",
+  "haan",
+  "dekha",
+  "mila",
+  "pee",
+  "garam",
 ]);
 
 export function extractWard(normText: string): number | null {
@@ -90,7 +137,8 @@ export function resolveBeneficiary(normText: string, beneficiaries: Beneficiary[
   for (let i = 0; i < toks.length; i++) {
     if (STOP.has(toks[i]) || /\d/.test(toks[i])) continue;
     windows.push(toks[i]);
-    if (i + 1 < toks.length && !STOP.has(toks[i + 1]) && !/\d/.test(toks[i + 1])) windows.push(`${toks[i]} ${toks[i + 1]}`);
+    if (i + 1 < toks.length && !STOP.has(toks[i + 1]) && !/\d/.test(toks[i + 1]))
+      windows.push(`${toks[i]} ${toks[i + 1]}`);
   }
   const scored = beneficiaries
     .map((b) => {
@@ -109,12 +157,15 @@ export function resolveBeneficiary(normText: string, beneficiaries: Beneficiary[
   if (strong.length >= 2) {
     return {
       beneficiaryId: null,
-      ambiguity: strong.slice(0, 3).map((s) => ({ beneficiaryId: s.b.id, labelHi: s.b.labelHi, score: s.score })),
+      ambiguity: strong
+        .slice(0, 3)
+        .map((s) => ({ beneficiaryId: s.b.id, labelHi: s.b.labelHi, score: s.score })),
       ward,
       scores,
     };
   }
   // A single strong, unique name match is accepted even when no ward was said.
-  if (strong.length === 1 && strong[0] === top) return { beneficiaryId: top.b.id, ambiguity: [], ward, scores };
+  if (strong.length === 1 && strong[0] === top)
+    return { beneficiaryId: top.b.id, ambiguity: [], ward, scores };
   return { beneficiaryId: null, ambiguity: [], ward, scores };
 }

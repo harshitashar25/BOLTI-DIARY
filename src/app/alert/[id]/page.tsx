@@ -27,7 +27,10 @@ export default function AlertPage({ params }: { params: { id: string } }) {
   useEffect(() => {
     if (!visit || !red.length || played.current) return;
     played.current = true;
-    void markAlerted(id, red.map((h) => h.ruleId));
+    void markAlerted(
+      id,
+      red.map((h) => h.ruleId),
+    );
     if (top?.audioId) void playPhrase(top.audioId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visit]);
@@ -40,7 +43,12 @@ export default function AlertPage({ params }: { params: { id: string } }) {
   const age = visit.fields.age_days?.value;
   const firstRef = referrals.sort((a, c) => a.createdAt - c.createdAt)[0];
   const stamp = firstRef
-    ? new Date(firstRef.createdAt).toLocaleString("hi-IN", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })
+    ? new Date(firstRef.createdAt).toLocaleString("hi-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        day: "numeric",
+        month: "short",
+      })
     : null;
 
   return (

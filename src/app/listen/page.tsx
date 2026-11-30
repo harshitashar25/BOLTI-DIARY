@@ -127,7 +127,11 @@ function ListenInner() {
       setPhase("processing");
       const gate = qualityGate(metrics);
       if (!gate.ok) return noise();
-      const pending = await enqueueAudio(wav, { kind: "visit", durationSec: metrics.durationSec, repromptCount: reprompts });
+      const pending = await enqueueAudio(wav, {
+        kind: "visit",
+        durationSec: metrics.durationSec,
+        repromptCount: reprompts,
+      });
       if (!navigator.onLine) return setPhase("queued");
       const overseas = await getSetting<boolean>("overseas", false);
       let transcript = "";
@@ -323,12 +327,18 @@ function ListenInner() {
         <p className="mb-3">🔊 {PHRASES.d_sunita}</p>
         <div className="grid gap-2">
           {amb.map((a) => (
-            <button key={a.beneficiaryId} className="btn-outline text-lg" onClick={() => void pickBeneficiary(a.beneficiaryId)}>
+            <button
+              key={a.beneficiaryId}
+              className="btn-outline text-lg"
+              onClick={() => void pickBeneficiary(a.beneficiaryId)}
+            >
               {a.labelHi}
             </button>
           ))}
         </div>
-        {clip?.disambiguation && <p className="mt-3 text-xs text-gray-500">Demo: 1.5 s में अपने-आप वार्ड 3 चुनेगा</p>}
+        {clip?.disambiguation && (
+          <p className="mt-3 text-xs text-gray-500">Demo: 1.5 s में अपने-आप वार्ड 3 चुनेगा</p>
+        )}
       </Sheet>
       <HouseholdPicker
         open={phase === "pick"}

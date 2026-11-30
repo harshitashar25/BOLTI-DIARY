@@ -397,10 +397,7 @@ function isEnglish(t: string | undefined): boolean {
 
 export function isNumberWord(t: string): boolean {
   return (
-    wordValue(t) !== null ||
-    FRACTION_WORDS.has(t) ||
-    (MULTIPLIER_WORDS.has(t) && t !== "so") ||
-    POINT.has(t)
+    wordValue(t) !== null || FRACTION_WORDS.has(t) || (MULTIPLIER_WORDS.has(t) && t !== "so") || POINT.has(t)
   );
 }
 

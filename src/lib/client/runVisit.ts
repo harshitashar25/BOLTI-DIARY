@@ -136,7 +136,12 @@ export async function answerFollowup(visitId: string, questionId: string, answer
   return saveState(visitId, applyFollowupAnswer(v.state, questionId, answer, new Date().toISOString()));
 }
 
-export async function manualEdit(visitId: string, fieldId: string, value: FieldValue, reason: "manual" | "chip" = "manual") {
+export async function manualEdit(
+  visitId: string,
+  fieldId: string,
+  value: FieldValue,
+  reason: "manual" | "chip" = "manual",
+) {
   const v = await db().visits.get(visitId);
   if (!v) return null;
   return saveState(visitId, applyManualEdit(v.state, fieldId, value, new Date().toISOString(), reason));
@@ -183,7 +188,9 @@ export async function markAlerted(visitId: string, ruleIds: string[]) {
 
 /** Red hits the ASHA has not yet been shown on the Alert screen. */
 export function unseenRed(v: VisitRow): string[] {
-  return v.hits.filter((h) => h.severity === "red" && !(v.alertedRuleIds ?? []).includes(h.ruleId)).map((h) => h.ruleId);
+  return v.hits
+    .filter((h) => h.severity === "red" && !(v.alertedRuleIds ?? []).includes(h.ruleId))
+    .map((h) => h.ruleId);
 }
 
 export async function confirmVisit(visitId: string) {
@@ -201,7 +208,8 @@ export async function confirmVisit(visitId: string) {
       const due = await d.dueList.where("beneficiaryId").equals(v.beneficiaryId).toArray();
       const open = due.find((x) => !x.done && x.date <= today) ?? due.find((x) => !x.done);
       if (open) await d.dueList.update(open.id, { done: true, doneVisitId: visitId, completedDate: today });
-      const nextDate = (v.type === "HBNC" ? v.fields.next_due_date?.value : v.fields.nextDueDate?.value) as string | null;
+      const nextDate = (v.type === "HBNC" ? v.fields.next_due_date?.value : v.fields.nextDueDate?.value) as
+        string | null;
       if (nextDate) {
         await d.dueList.put({
           id: `due-${v.beneficiaryId}-${nextDate}`,

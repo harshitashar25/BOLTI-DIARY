@@ -96,7 +96,9 @@ export function evaluateRules(
         });
     } else unchecked.forEach((u) => cannot.add(u));
   }
-  hits.sort((a, b) => b.priority - a.priority || (a.severity === b.severity ? 0 : a.severity === "red" ? -1 : 1));
+  hits.sort(
+    (a, b) => b.priority - a.priority || (a.severity === b.severity ? 0 : a.severity === "red" ? -1 : 1),
+  );
   const cannotCheck = [...cannot].filter((id) => {
     const def = fieldDef(type, id);
     return !!def && (def.required || (type === "HBNC" && SWEEP_FIELDS.includes(id)));

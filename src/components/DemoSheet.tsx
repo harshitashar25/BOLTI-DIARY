@@ -8,7 +8,9 @@ export function DemoSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const router = useRouter();
   return (
     <Sheet open={open} onClose={onClose} title="DEMO MODE – क्लिप चुनिए">
-      <p className="mb-3 text-sm text-gray-600">बिना माइक, बिना इंटरनेट, बिना key चलता है। पूरा वही रास्ता: सवाल → अलर्ट → पढ़कर सुनाना → सेव।</p>
+      <p className="mb-3 text-sm text-gray-600">
+        बिना माइक, बिना इंटरनेट, बिना key चलता है। पूरा वही रास्ता: सवाल → अलर्ट → पढ़कर सुनाना → सेव।
+      </p>
       <ul className="grid gap-2">
         {DEMO_CLIPS.map((c) => (
           <li key={c.id}>

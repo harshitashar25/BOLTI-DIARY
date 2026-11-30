@@ -22,7 +22,8 @@ export interface CaptureHandle {
 function pickMime(): string | undefined {
   const MR = (globalThis as unknown as { MediaRecorder?: typeof MediaRecorder }).MediaRecorder;
   if (!MR) return undefined;
-  for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]) if (MR.isTypeSupported?.(m)) return m;
+  for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"])
+    if (MR.isTypeSupported?.(m)) return m;
   return undefined;
 }
 
@@ -39,7 +40,10 @@ export async function toMono16k(blob: Blob): Promise<Float32Array> {
   return rendered.getChannelData(0).slice();
 }
 
-export async function startCapture(opts: { onAutoStop: () => void; maxSec?: number }): Promise<CaptureHandle> {
+export async function startCapture(opts: {
+  onAutoStop: () => void;
+  maxSec?: number;
+}): Promise<CaptureHandle> {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error("mic_unavailable");
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true },
@@ -95,7 +99,11 @@ export async function startCapture(opts: { onAutoStop: () => void; maxSec?: numb
           try {
             const blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
             const pcm = await toMono16k(blob);
-            resolve({ pcm, wav: new Blob([encodeWav(pcm, TARGET_SR)], { type: "audio/wav" }), metrics: analysePcm(pcm, TARGET_SR) });
+            resolve({
+              pcm,
+              wav: new Blob([encodeWav(pcm, TARGET_SR)], { type: "audio/wav" }),
+              metrics: analysePcm(pcm, TARGET_SR),
+            });
           } catch (e) {
             reject(e);
           }

@@ -29,7 +29,15 @@ describe("derive", () => {
     const today = "2026-11-30";
     const seed = buildSeed(today);
     const nb = seed.beneficiaries.find((b) => b.id === "nb-0102")!;
-    const d = deriveFields({ type: "HBNC", recordId: "r1", beneficiary: nb, asha: ASHA, visitDate: today, visitTime: "10:00", sttProvider: "demo" });
+    const d = deriveFields({
+      type: "HBNC",
+      recordId: "r1",
+      beneficiary: nb,
+      asha: ASHA,
+      visitDate: today,
+      visitTime: "10:00",
+      sttProvider: "demo",
+    });
     expect(d.birth_weight_kg).toMatchObject({ value: 2.4, source: "derived", status: "ok" });
     expect(d.age_days.value).toBe(7);
     expect(d.visit_number.value).toBe(7);

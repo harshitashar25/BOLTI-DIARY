@@ -34,8 +34,25 @@ export function buildSeed(today: string): Seed {
       village: "Rampur",
       phone: "9000000101",
       members: [
-        { id: "m-0101", name: "Sunita Kumari", nameHi: "सुनीता कुमारी", aliases: [...SUNITA_ALIASES, "sunita kumari"], relation: "wife", role: "mother" },
-        { id: "nb-0102", name: "Baby of Sunita Kumari", nameHi: "सुनीता कुमारी का शिशु", aliases: [...SUNITA_ALIASES, "sunita kumari"], relation: "daughter", role: "newborn", dob: addDays(today, -7), birthWeightKg: 2.4, motherId: "m-0101" },
+        {
+          id: "m-0101",
+          name: "Sunita Kumari",
+          nameHi: "सुनीता कुमारी",
+          aliases: [...SUNITA_ALIASES, "sunita kumari"],
+          relation: "wife",
+          role: "mother",
+        },
+        {
+          id: "nb-0102",
+          name: "Baby of Sunita Kumari",
+          nameHi: "सुनीता कुमारी का शिशु",
+          aliases: [...SUNITA_ALIASES, "sunita kumari"],
+          relation: "daughter",
+          role: "newborn",
+          dob: addDays(today, -7),
+          birthWeightKg: 2.4,
+          motherId: "m-0101",
+        },
       ],
     },
     {
@@ -45,7 +62,15 @@ export function buildSeed(today: string): Seed {
       ward: 5,
       village: "Rampur",
       members: [
-        { id: "pw-0201", name: "Sunita Yadav", nameHi: "सुनीता यादव", aliases: [...SUNITA_ALIASES, "sunita yadav"], relation: "wife", role: "pregnant", gestationMonthsAtSeed: 7 },
+        {
+          id: "pw-0201",
+          name: "Sunita Yadav",
+          nameHi: "सुनीता यादव",
+          aliases: [...SUNITA_ALIASES, "sunita yadav"],
+          relation: "wife",
+          role: "pregnant",
+          gestationMonthsAtSeed: 7,
+        },
       ],
     },
     {
@@ -55,7 +80,15 @@ export function buildSeed(today: string): Seed {
       ward: 2,
       village: "Rampur",
       members: [
-        { id: "pw-0301", name: "Meena", nameHi: "मीना", aliases: ["meena", "mina", "meenaa", "मीना"], relation: "wife", role: "pregnant", gestationMonthsAtSeed: 8 },
+        {
+          id: "pw-0301",
+          name: "Meena",
+          nameHi: "मीना",
+          aliases: ["meena", "mina", "meenaa", "मीना"],
+          relation: "wife",
+          role: "pregnant",
+          gestationMonthsAtSeed: 8,
+        },
       ],
     },
     {
@@ -65,8 +98,25 @@ export function buildSeed(today: string): Seed {
       ward: 1,
       village: "Rampur",
       members: [
-        { id: "m-0401", name: "Pooja Pal", nameHi: "पूजा पाल", aliases: ["pooja", "puja", "पूजा"], relation: "wife", role: "mother" },
-        { id: "nb-0402", name: "Baby of Pooja Pal", nameHi: "पूजा पाल का शिशु", aliases: ["pooja", "puja", "पूजा", "pooja pal"], relation: "son", role: "newborn", dob: addDays(today, -3), birthWeightKg: 2.9, motherId: "m-0401" },
+        {
+          id: "m-0401",
+          name: "Pooja Pal",
+          nameHi: "पूजा पाल",
+          aliases: ["pooja", "puja", "पूजा"],
+          relation: "wife",
+          role: "mother",
+        },
+        {
+          id: "nb-0402",
+          name: "Baby of Pooja Pal",
+          nameHi: "पूजा पाल का शिशु",
+          aliases: ["pooja", "puja", "पूजा", "pooja pal"],
+          relation: "son",
+          role: "newborn",
+          dob: addDays(today, -3),
+          birthWeightKg: 2.9,
+          motherId: "m-0401",
+        },
       ],
     },
     {
@@ -76,13 +126,53 @@ export function buildSeed(today: string): Seed {
       ward: 4,
       village: "Rampur",
       members: [
-        { id: "m-0501", name: "Rekha Verma", nameHi: "रेखा वर्मा", aliases: ["rekha", "rekhaa", "रेखा"], relation: "wife", role: "mother" },
-        { id: "nb-0502", name: "Baby of Rekha Verma", nameHi: "रेखा वर्मा का शिशु", aliases: ["rekha", "rekhaa", "रेखा", "rekha verma"], relation: "daughter", role: "newborn", dob: addDays(today, -20), birthWeightKg: 3.1, motherId: "m-0501" },
+        {
+          id: "m-0501",
+          name: "Rekha Verma",
+          nameHi: "रेखा वर्मा",
+          aliases: ["rekha", "rekhaa", "रेखा"],
+          relation: "wife",
+          role: "mother",
+        },
+        {
+          id: "nb-0502",
+          name: "Baby of Rekha Verma",
+          nameHi: "रेखा वर्मा का शिशु",
+          aliases: ["rekha", "rekhaa", "रेखा", "rekha verma"],
+          relation: "daughter",
+          role: "newborn",
+          dob: addDays(today, -20),
+          birthWeightKg: 3.1,
+          motherId: "m-0501",
+        },
       ],
     },
-    { id: "hh-06", headName: "Ramprasad Singh", headNameHi: "रामप्रसाद सिंह", ward: 1, village: "Rampur", members: [{ id: "o-0601", name: "Ramprasad Singh", aliases: ["ramprasad"], relation: "self", role: "other" }] },
-    { id: "hh-07", headName: "Shanti Devi", headNameHi: "शांति देवी", ward: 2, village: "Rampur", members: [{ id: "o-0701", name: "Shanti Devi", aliases: ["shanti"], relation: "self", role: "other" }] },
-    { id: "hh-08", headName: "Mohan Lal", headNameHi: "मोहन लाल", ward: 4, village: "Rampur", members: [{ id: "o-0801", name: "Mohan Lal", aliases: ["mohan"], relation: "self", role: "other" }] },
+    {
+      id: "hh-06",
+      headName: "Ramprasad Singh",
+      headNameHi: "रामप्रसाद सिंह",
+      ward: 1,
+      village: "Rampur",
+      members: [
+        { id: "o-0601", name: "Ramprasad Singh", aliases: ["ramprasad"], relation: "self", role: "other" },
+      ],
+    },
+    {
+      id: "hh-07",
+      headName: "Shanti Devi",
+      headNameHi: "शांति देवी",
+      ward: 2,
+      village: "Rampur",
+      members: [{ id: "o-0701", name: "Shanti Devi", aliases: ["shanti"], relation: "self", role: "other" }],
+    },
+    {
+      id: "hh-08",
+      headName: "Mohan Lal",
+      headNameHi: "मोहन लाल",
+      ward: 4,
+      village: "Rampur",
+      members: [{ id: "o-0801", name: "Mohan Lal", aliases: ["mohan"], relation: "self", role: "other" }],
+    },
   ];
   const beneficiaries = flattenBeneficiaries(households);
   const dueList: DueItem[] = beneficiaries

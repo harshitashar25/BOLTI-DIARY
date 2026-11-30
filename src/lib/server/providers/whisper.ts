@@ -17,7 +17,12 @@ export async function whisperTranscribe(
     fd.append("file", wav, "audio.wav");
     fd.append("model", useGroq ? "whisper-large-v3" : "whisper-1");
     fd.append("language", "hi");
-    const r = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${key}` }, body: fd, signal: ctrl.signal });
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}` },
+      body: fd,
+      signal: ctrl.signal,
+    });
     if (!r.ok) throw new UpstreamError("upstream_error");
     const j = (await r.json()) as { text?: string };
     return j.text ?? "";

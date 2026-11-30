@@ -154,7 +154,11 @@ export function FollowupBubble({
           </p>
           <p className="text-lg font-bold leading-snug">{text}</p>
         </div>
-        <button className="btn min-w-tap text-xl" aria-label="फिर सुनिए" onClick={() => void playPhrase(q.questionId)}>
+        <button
+          className="btn min-w-tap text-xl"
+          aria-label="फिर सुनिए"
+          onClick={() => void playPhrase(q.questionId)}
+        >
           🔊
         </button>
       </div>

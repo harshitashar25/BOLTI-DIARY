@@ -47,7 +47,8 @@ export class VadTracker {
     } else this.silentRun++;
     const f = 1000 / FRAME_MS;
     if (this.totalFrames >= this.maxSec * f) return "stop";
-    if (this.speechFrames >= this.minSpeechSec * f && this.silentRun >= this.silenceStopSec * f) return "stop";
+    if (this.speechFrames >= this.minSpeechSec * f && this.silentRun >= this.silenceStopSec * f)
+      return "stop";
     return "continue";
   }
 }

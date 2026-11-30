@@ -65,7 +65,14 @@ export interface VisitState {
   readbackText: string;
   editLog: EditLogEntry[];
   acked: string[];
-  meta: { today: string; nowTime: string; recordId: string; sttProvider: string; asha: Asha; birthWeightKg?: number };
+  meta: {
+    today: string;
+    nowTime: string;
+    recordId: string;
+    sttProvider: string;
+    asha: Asha;
+    birthWeightKg?: number;
+  };
 }
 
 function onlySpoken(ex: ExtractedFields | null | undefined, type: VisitType): ExtractedFields {
@@ -109,7 +116,14 @@ export function runTranscript(transcriptRaw: string, ctx: PipelineCtx): VisitSta
   };
   const fields: RecordFields = {};
   for (const [id, f] of Object.entries(ev.fields)) {
-    fields[id] = { value: f.value, confidence: f.confidence, evidence: f.evidence, source: "speech", status: "ok", flags: [] };
+    fields[id] = {
+      value: f.value,
+      confidence: f.confidence,
+      evidence: f.evidence,
+      source: "speech",
+      status: "ok",
+      flags: [],
+    };
   }
   const state: VisitState = {
     transcriptRaw: raw,
@@ -160,7 +174,13 @@ export function finalize(state: VisitState): VisitState {
     const ask = fieldDef(state.visitType, d.fieldId)?.askId;
     return !ask || !state.asked.includes(ask);
   });
-  const followupQueue = buildFollowupQueue(fields, state.visitType, openDisagreements, state.asked, state.followupCount);
+  const followupQueue = buildFollowupQueue(
+    fields,
+    state.visitType,
+    openDisagreements,
+    state.asked,
+    state.followupCount,
+  );
   const { hits, cannotCheck } = evaluateRules(fields, state.visitType, { acked: state.acked });
   const b = state.beneficiary;
   const name = b ? (b.motherNameHi ?? b.displayNameHi) : "लाभार्थी";
@@ -183,10 +203,22 @@ export function applyFollowupAnswer(
     const prev = fields[id];
     const sticky = pr.stickyFlags[id] ?? [];
     if (sticky.includes("converted_from_f")) {
-      fields[id] = { ...prev, value: x.value, confidence: x.confidence, source: "followup", questionId, flags: [...prev.flags, ...sticky] };
+      fields[id] = {
+        ...prev,
+        value: x.value,
+        confidence: x.confidence,
+        source: "followup",
+        questionId,
+        flags: [...prev.flags, ...sticky],
+      };
       continue;
     }
-    const ev = checkEvidence({ [id]: { value: x.value, confidence: x.confidence, evidence: x.evidence } }, answerTranscript, ansNorm, state.visitType);
+    const ev = checkEvidence(
+      { [id]: { value: x.value, confidence: x.confidence, evidence: x.evidence } },
+      answerTranscript,
+      ansNorm,
+      state.visitType,
+    );
     flags.push(...ev.flags);
     const r = ev.fields[id];
     if (r.value === null) continue;

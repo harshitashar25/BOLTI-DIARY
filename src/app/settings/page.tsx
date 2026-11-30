@@ -18,7 +18,9 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       onClick={() => onChange(!on)}
       className={`relative h-9 w-16 shrink-0 rounded-full transition ${on ? "bg-brand" : "bg-gray-300"}`}
     >
-      <span className={`absolute top-1 h-7 w-7 rounded-full bg-white shadow transition ${on ? "left-8" : "left-1"}`} />
+      <span
+        className={`absolute top-1 h-7 w-7 rounded-full bg-white shadow transition ${on ? "left-8" : "left-1"}`}
+      />
       <span className="sr-only">{on ? "on" : "off"}</span>
     </button>
   );
@@ -53,7 +55,11 @@ export default function SettingsPage() {
               <p className="font-bold">Allow overseas fallback (demo only)</p>
               <p className="text-sm text-gray-500">Sarvam fail हो तो Whisper (Groq/OpenAI)</p>
             </div>
-            <Toggle on={!!s?.overseas} onChange={(v) => void setSetting("overseas", v)} label="Overseas fallback" />
+            <Toggle
+              on={!!s?.overseas}
+              onChange={(v) => void setSetting("overseas", v)}
+              label="Overseas fallback"
+            />
           </div>
           {s?.overseas && <Banner tone="danger">audio leaves India – आवाज़ भारत से बाहर जा सकती है</Banner>}
         </section>

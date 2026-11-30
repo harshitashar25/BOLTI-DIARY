@@ -18,8 +18,12 @@ describe("validate", () => {
     expect(validateRecord({ weight_kg: f(2.3) }, "HBNC").weight_kg.status).toBe("ok");
   });
   it("temperature range", () => {
-    expect(validateRecord({ temperature_c: f(33.9, 0.9, "33.9 degree") }, "HBNC").temperature_c.flags).toContain("out_of_range");
-    expect(validateRecord({ temperature_c: f(42.1, 0.9, "42.1 degree") }, "HBNC").temperature_c.flags).toContain("out_of_range");
+    expect(
+      validateRecord({ temperature_c: f(33.9, 0.9, "33.9 degree") }, "HBNC").temperature_c.flags,
+    ).toContain("out_of_range");
+    expect(
+      validateRecord({ temperature_c: f(42.1, 0.9, "42.1 degree") }, "HBNC").temperature_c.flags,
+    ).toContain("out_of_range");
   });
   it("confidence 0.49 amber, 0.50 ok", () => {
     expect(validateRecord({ weight_kg: f(2.3, 0.49) }, "HBNC").weight_kg.status).toBe("needs_confirmation");
@@ -41,8 +45,12 @@ describe("validate", () => {
     expect(r.bp_diastolic.status).toBe("needs_confirmation");
   });
   it("gestation months 0 and 11 flagged", () => {
-    expect(validateRecord({ gestation_months: f(0) }, "ANC").gestation_months.flags).toContain("out_of_range");
-    expect(validateRecord({ gestation_months: f(11) }, "ANC").gestation_months.flags).toContain("out_of_range");
+    expect(validateRecord({ gestation_months: f(0) }, "ANC").gestation_months.flags).toContain(
+      "out_of_range",
+    );
+    expect(validateRecord({ gestation_months: f(11) }, "ANC").gestation_months.flags).toContain(
+      "out_of_range",
+    );
   });
   it("exclusive breastfeeding + not feeding contradiction", () => {
     const r = validateRecord({ breastfed_exclusively: f(true), feeding_status: f("not_feeding") }, "HBNC");

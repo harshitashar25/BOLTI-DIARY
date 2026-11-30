@@ -17,11 +17,28 @@ function load(id: string): DemoClip {
 /** Same steps the client demo runner takes. */
 function play(clip: DemoClip) {
   const gate = qualityGate(clip.audioMetrics, clip.transcriptRaw);
-  if (!gate.ok) return { gate, state: null as VisitState | null, asked: [] as string[], ambiguity: [] as string[], firstRed: [] as string[] };
-  const base = { beneficiaries: seed.beneficiaries, today, extraction: clip.extraction.fields, extractor: "llm-result" as const, sttProvider: "demo" };
+  if (!gate.ok)
+    return {
+      gate,
+      state: null as VisitState | null,
+      asked: [] as string[],
+      ambiguity: [] as string[],
+      firstRed: [] as string[],
+    };
+  const base = {
+    beneficiaries: seed.beneficiaries,
+    today,
+    extraction: clip.extraction.fields,
+    extractor: "llm-result" as const,
+    sttProvider: "demo",
+  };
   let s = runTranscript(clip.transcriptRaw, base);
   const ambiguity = s.resolve.ambiguity.map((a) => a.beneficiaryId);
-  if (!s.beneficiary && clip.disambiguation) s = runTranscript(clip.transcriptRaw, { ...base, beneficiaryId: clip.disambiguation.autoPickBeneficiaryId });
+  if (!s.beneficiary && clip.disambiguation)
+    s = runTranscript(clip.transcriptRaw, {
+      ...base,
+      beneficiaryId: clip.disambiguation.autoPickBeneficiaryId,
+    });
   const asked: string[] = [];
   const answers = [...clip.followups];
   while (s.followupQueue.length && answers.length) {
@@ -50,7 +67,8 @@ describe("pipeline.demo", () => {
       if (e.followupOrder) expect(r.asked).toEqual(e.followupOrder);
       expect(s.hits.filter((h) => h.severity === "red").map((h) => h.ruleId)).toEqual(e.red);
       expect(s.hits.filter((h) => h.severity === "amber").map((h) => h.ruleId)).toEqual(e.amber);
-      for (const [k, v] of Object.entries(e.fieldValues ?? {})) expect([k, s.fields[k].value]).toEqual([k, v]);
+      for (const [k, v] of Object.entries(e.fieldValues ?? {}))
+        expect([k, s.fields[k].value]).toEqual([k, v]);
       expect(s.followupQueue).toEqual([]);
       expect(s.readbackText.length).toBeLessThanOrEqual(120);
     });
@@ -61,7 +79,11 @@ describe("pipeline.demo", () => {
   });
   it("clip A heuristic path gives the same alerts", () => {
     const clip = load("clipA");
-    let s = runTranscript(clip.transcriptRaw, { beneficiaries: seed.beneficiaries, today, extractor: "heuristic" });
+    let s = runTranscript(clip.transcriptRaw, {
+      beneficiaries: seed.beneficiaries,
+      today,
+      extractor: "heuristic",
+    });
     s = applyFollowupAnswer(s, s.followupQueue[0].questionId, "saadhe saintees");
     expect(s.hits.map((h) => h.ruleId)).toEqual(["HBNC-N08-COMBO", "HBNC-N01-FEVER", "HBNC-N09-LBW-WATCH"]);
   });

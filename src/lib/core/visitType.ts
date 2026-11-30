@@ -1,8 +1,35 @@
 import type { Role, VisitType } from "./types";
 import { tokenize } from "./tokens";
 
-const HBNC_KW = ["baby", "bachcha", "bachche", "navjaat", "wajan", "doodh", "naabhi", "nabhi", "din ka", "peela", "bukhaar", "saans", "jhatke"];
-const ANC_KW = ["garbh", "garbhvati", "pregnant", "mahine", "maheene", "bp", "sujan", "sir dard", "dhundhla", "khoon", "halchal", "iron"];
+const HBNC_KW = [
+  "baby",
+  "bachcha",
+  "bachche",
+  "navjaat",
+  "wajan",
+  "doodh",
+  "naabhi",
+  "nabhi",
+  "din ka",
+  "peela",
+  "bukhaar",
+  "saans",
+  "jhatke",
+];
+const ANC_KW = [
+  "garbh",
+  "garbhvati",
+  "pregnant",
+  "mahine",
+  "maheene",
+  "bp",
+  "sujan",
+  "sir dard",
+  "dhundhla",
+  "khoon",
+  "halchal",
+  "iron",
+];
 
 function score(tokens: string[], kws: string[]): number {
   const joined = ` ${tokens.join(" ")} `;

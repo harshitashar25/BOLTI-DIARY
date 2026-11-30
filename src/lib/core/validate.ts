@@ -4,7 +4,7 @@ import { schemaFor } from "./schemas";
 import { tokenize } from "./tokens";
 
 export function fToC(f: number): number {
-  return Math.round(((f - 32) * 5) / 9 * 10) / 10;
+  return Math.round((((f - 32) * 5) / 9) * 10) / 10;
 }
 
 export function validateRecord(fields: RecordFields, type: VisitType): RecordFields {
@@ -16,7 +16,9 @@ export function validateRecord(fields: RecordFields, type: VisitType): RecordFie
       continue;
     }
     // reset computed status; keep "sticky" flags set by follow-ups
-    const sticky = f.flags.filter((x) => x === "unit_confirmed_c" || x === "converted_from_f" || x === "followup_unclear");
+    const sticky = f.flags.filter(
+      (x) => x === "unit_confirmed_c" || x === "converted_from_f" || x === "followup_unclear",
+    );
     out[id] = { ...f, flags: sticky, status: "ok", suggestion: undefined };
   }
   const mark = (id: string, flag: string) => {
@@ -34,12 +36,7 @@ export function validateRecord(fields: RecordFields, type: VisitType): RecordFie
     }
     if (def.type === "number" && typeof f.value === "number") {
       const v = f.value;
-      if (
-        def.id === "temperature_c" &&
-        v >= 93 &&
-        v <= 108 &&
-        !f.flags.includes("unit_confirmed_c")
-      ) {
+      if (def.id === "temperature_c" && v >= 93 && v <= 108 && !f.flags.includes("unit_confirmed_c")) {
         const toks = tokenize(f.evidence ?? "");
         if (!toks.includes("c") && !toks.includes("celsius")) {
           mark(def.id, "maybe_fahrenheit");
@@ -53,7 +50,11 @@ export function validateRecord(fields: RecordFields, type: VisitType): RecordFie
     if (f.source !== "manual" && f.confidence < 0.5) mark(def.id, "low_confidence");
   }
   // contradictions
-  if (type === "HBNC" && out.breastfed_exclusively?.value === true && out.feeding_status?.value === "not_feeding") {
+  if (
+    type === "HBNC" &&
+    out.breastfed_exclusively?.value === true &&
+    out.feeding_status?.value === "not_feeding"
+  ) {
     mark("breastfed_exclusively", "contradiction");
     mark("feeding_status", "contradiction");
   }
@@ -69,7 +70,8 @@ export function validateRecord(fields: RecordFields, type: VisitType): RecordFie
   if (type === "HBNC") {
     const sp = out.baby_age_days_spoken?.value;
     const dv = out.age_days?.value;
-    if (typeof sp === "number" && typeof dv === "number" && Math.abs(sp - dv) > 1) mark("baby_age_days_spoken", "age_mismatch");
+    if (typeof sp === "number" && typeof dv === "number" && Math.abs(sp - dv) > 1)
+      mark("baby_age_days_spoken", "age_mismatch");
   }
   return out;
 }

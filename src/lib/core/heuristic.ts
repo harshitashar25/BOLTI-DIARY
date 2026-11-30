@@ -65,21 +65,34 @@ const HBNC_SIGNS: SignSpec[] = [
   {
     id: "fast_breathing",
     patterns: [
-      [["saans", "sans", "saas", "sas", "saans*"], ["tez", "tezz", "tej", "teji", "jaldi"]],
-      [["tez", "tej"], ["saans", "sans", "saas"]],
+      [
+        ["saans", "sans", "saas", "sas", "saans*"],
+        ["tez", "tezz", "tej", "teji", "jaldi"],
+      ],
+      [
+        ["tez", "tej"],
+        ["saans", "sans", "saas"],
+      ],
     ],
     maxGap: 1,
   },
   {
     id: "chest_indrawing",
     patterns: [
-      [["chhaati", "chhati", "chati", "chaati", "chhatee"], ["dhans*", "dhas*", "andar"]],
+      [
+        ["chhaati", "chhati", "chati", "chaati", "chhatee"],
+        ["dhans*", "dhas*", "andar"],
+      ],
       [["pasli", "pasliyan", "pasliya"], ["chal*"]],
     ],
     maxGap: 3,
   },
   { id: "convulsions", patterns: [[["jhatke", "jhatka", "daure", "daura", "fits"]]], maxGap: 0 },
-  { id: "lethargy_or_limp", patterns: [[["sust", "susti", "dheela", "dhila", "dheeli", "dhili", "behosh"]]], maxGap: 0 },
+  {
+    id: "lethargy_or_limp",
+    patterns: [[["sust", "susti", "dheela", "dhila", "dheeli", "dhili", "behosh"]]],
+    maxGap: 0,
+  },
   {
     id: "yellow_palms_soles",
     patterns: [[["peela", "peeli", "pila", "pili", "peelapan", "pilapan", "piliya", "peeliya"]]],
@@ -88,26 +101,74 @@ const HBNC_SIGNS: SignSpec[] = [
   {
     id: "umbilical_pus_redness",
     patterns: [
-      [["naabhi", "nabhi", "naabhee"], ["mavaad", "mawad", "mavad", "pus", "laal", "lal", "laali", "lali"]],
-      [["mavaad", "mawad", "mavad", "pus", "laal", "lal", "laali", "lali"], ["naabhi", "nabhi"]],
+      [
+        ["naabhi", "nabhi", "naabhee"],
+        ["mavaad", "mawad", "mavad", "pus", "laal", "lal", "laali", "lali"],
+      ],
+      [
+        ["mavaad", "mawad", "mavad", "pus", "laal", "lal", "laali", "lali"],
+        ["naabhi", "nabhi"],
+      ],
     ],
     maxGap: 3,
   },
   { id: "body_warm_to_touch", patterns: [[["garam", "garm", "garmi"]]], maxGap: 0 },
   {
     id: "breastfed_exclusively",
-    patterns: [[["sirf", "keval", "only"], ["maa", "ma", "stan*"], ["doodh", "ka", "feeding"]]],
+    patterns: [
+      [
+        ["sirf", "keval", "only"],
+        ["maa", "ma", "stan*"],
+        ["doodh", "ka", "feeding"],
+      ],
+    ],
     maxGap: 1,
   },
-  { id: "cord_care_advised", patterns: [[["naabhi", "nabhi"], ["saaf", "sukha", "sookha", "care", "dekhbhal"]]], maxGap: 3 },
+  {
+    id: "cord_care_advised",
+    patterns: [
+      [
+        ["naabhi", "nabhi"],
+        ["saaf", "sukha", "sookha", "care", "dekhbhal"],
+      ],
+    ],
+    maxGap: 3,
+  },
 ];
 
 const ANC_SIGNS: SignSpec[] = [
-  { id: "severe_headache", patterns: [[["sir", "sar"], ["dard", "dukh*"]], [["sirdard", "headache"]]], maxGap: 1 },
-  { id: "blurred_vision", patterns: [[["dhundhla", "dhundla", "dhundhala", "dhundala", "blur", "blurred"]]], maxGap: 0 },
+  {
+    id: "severe_headache",
+    patterns: [
+      [
+        ["sir", "sar"],
+        ["dard", "dukh*"],
+      ],
+      [["sirdard", "headache"]],
+    ],
+    maxGap: 1,
+  },
+  {
+    id: "blurred_vision",
+    patterns: [[["dhundhla", "dhundla", "dhundhala", "dhundala", "blur", "blurred"]]],
+    maxGap: 0,
+  },
   { id: "vaginal_bleeding", patterns: [[["khoon", "khun", "bleeding", "khoon*"]]], maxGap: 0 },
-  { id: "swelling_face_hands", patterns: [[["sujan", "soojan", "sujaan", "swelling", "sooj*", "suj*"]]], maxGap: 0 },
-  { id: "iron_folic_taking", patterns: [[["iron", "ifa", "aayran"], ["goli", "goliyan", "tablet*"]]], maxGap: 3 },
+  {
+    id: "swelling_face_hands",
+    patterns: [[["sujan", "soojan", "sujaan", "swelling", "sooj*", "suj*"]]],
+    maxGap: 0,
+  },
+  {
+    id: "iron_folic_taking",
+    patterns: [
+      [
+        ["iron", "ifa", "aayran"],
+        ["goli", "goliyan", "tablet*"],
+      ],
+    ],
+    maxGap: 3,
+  },
 ];
 
 const ALL_SIGN_TOKENS: Alt[] = [...HBNC_SIGNS, ...ANC_SIGNS].flatMap((s) => s.patterns.flatMap((p) => p[0]));
@@ -168,7 +229,17 @@ function numberRuns(toks: Tok[]): NumHit[] {
 }
 
 const KG = ["kg", "kilo", "kilogram", "kilos", "kgs"];
-const TEMP_CUES = ["taapmaan", "tapman", "temperature", "temp", "bukhaar", "bukhar", "degree", "digri", "tapmaan"];
+const TEMP_CUES = [
+  "taapmaan",
+  "tapman",
+  "temperature",
+  "temp",
+  "bukhaar",
+  "bukhar",
+  "degree",
+  "digri",
+  "tapmaan",
+];
 
 function evidenceOf(src: string, toks: Tok[], a: number, b: number) {
   return src.slice(toks[a].start, toks[b - 1].end);
@@ -179,7 +250,8 @@ function extractNumbers(src: string, toks: Tok[], type: VisitType, out: Extracte
   for (const r of runs) {
     const next = toks[r.end]?.text ?? "";
     if (type === "HBNC") {
-      if (KG.includes(next) && !out.weight_kg) put(out, "weight_kg", r.value, evidenceOf(src, toks, r.start, r.end + 1));
+      if (KG.includes(next) && !out.weight_kg)
+        put(out, "weight_kg", r.value, evidenceOf(src, toks, r.start, r.end + 1));
       else if (next === "din" && !out.baby_age_days_spoken)
         put(out, "baby_age_days_spoken", r.value, evidenceOf(src, toks, r.start, r.end + 1));
       if (!out.temperature_c && ((r.value >= 34 && r.value <= 42) || (r.value >= 93 && r.value <= 108))) {
@@ -203,7 +275,10 @@ function extractNumbers(src: string, toks: Tok[], type: VisitType, out: Extracte
     } else {
       if (KG.includes(next) && !out.weight_kg_mother)
         put(out, "weight_kg_mother", r.value, evidenceOf(src, toks, r.start, r.end + 1));
-      else if (["mahine", "maheene", "mahina", "month", "months", "mahiney"].includes(next) && !out.gestation_months)
+      else if (
+        ["mahine", "maheene", "mahina", "month", "months", "mahiney"].includes(next) &&
+        !out.gestation_months
+      )
         put(out, "gestation_months", r.value, evidenceOf(src, toks, r.start, r.end + 1));
       const prev = toks[r.start - 1]?.text;
       if ((prev === "hb" || prev === "hemoglobin" || prev === "haemoglobin") && !out.hb_value)
@@ -242,12 +317,21 @@ function extractBP(src: string, toks: Tok[], out: ExtractedFields) {
 function extractFeeding(src: string, out: ExtractedFields) {
   const low = src.toLowerCase();
   const tests: [RegExp, string][] = [
-    [/\b(doodh|dudh)\s+(bilkul\s+)?(nahi|nahin|nhi|nai)\s+(pee|pi|piya|peeta|peeti|pita|piti)\w*/, "not_feeding"],
-    [/\b(doodh|dudh)(\s+\w+){0,3}?\s+(nahi|nahin|nhi|nai)\s+(pee|pi|piya|peeta|peeti|pita|piti)\w*/, "not_feeding"],
+    [
+      /\b(doodh|dudh)\s+(bilkul\s+)?(nahi|nahin|nhi|nai)\s+(pee|pi|piya|peeta|peeti|pita|piti)\w*/,
+      "not_feeding",
+    ],
+    [
+      /\b(doodh|dudh)(\s+\w+){0,3}?\s+(nahi|nahin|nhi|nai)\s+(pee|pi|piya|peeta|peeti|pita|piti)\w*/,
+      "not_feeding",
+    ],
     [/\bstan(paan)?\s+(nahi|nahin|nhi|nai)\b/, "not_feeding"],
     [/\bkam\s+(doodh|dudh)\b/, "poor"],
     [/\bkam\s+(pee|pi|piya|peeta|peeti|pita|piti)\w*/, "poor"],
-    [/\b(doodh|dudh)\s+((theek|thik|achhe|acche|achchhe|achche)(\s+se)?\s+)?(pee|pi)\s+(raha|rahi|rahe)\b/, "feeding_well"],
+    [
+      /\b(doodh|dudh)\s+((theek|thik|achhe|acche|achchhe|achche)(\s+se)?\s+)?(pee|pi)\s+(raha|rahi|rahe)\b/,
+      "feeding_well",
+    ],
   ];
   for (const [re, val] of tests) {
     const m = re.exec(low);
@@ -264,7 +348,8 @@ function extractFetal(src: string, toks: Tok[], out: ExtractedFields) {
     for (let k = i + 1; k < Math.min(toks.length, i + 4); k++) {
       const t = toks[k].text;
       if (t === "kam") return put(out, "fetal_movement", "reduced", evidenceOf(src, toks, i, k + 1));
-      if (isNeg(t) || t === "band") return put(out, "fetal_movement", "absent", evidenceOf(src, toks, i, k + 1));
+      if (isNeg(t) || t === "band")
+        return put(out, "fetal_movement", "absent", evidenceOf(src, toks, i, k + 1));
       if (["theek", "thik", "achhi", "normal", "sahi"].includes(t))
         return put(out, "fetal_movement", "normal", evidenceOf(src, toks, i, k + 1));
     }
@@ -292,7 +377,10 @@ export function heuristicExtract(raw: string, type: VisitType): ExtractedFields 
 }
 
 /** Detect sweep signs in a short follow-up answer. */
-export function detectSigns(answer: string, ids: string[]): Record<string, { value: boolean; evidence: string }> {
+export function detectSigns(
+  answer: string,
+  ids: string[],
+): Record<string, { value: boolean; evidence: string }> {
   const src = heuristicSource(answer);
   const toks = tokenizeWithOffsets(src);
   const out: ExtractedFields = {};
@@ -303,6 +391,7 @@ export function detectSigns(answer: string, ids: string[]): Record<string, { val
     out,
   );
   const r: Record<string, { value: boolean; evidence: string }> = {};
-  for (const [k, v] of Object.entries(out)) r[k] = { value: v.value as boolean, evidence: v.evidence ?? answer };
+  for (const [k, v] of Object.entries(out))
+    r[k] = { value: v.value as boolean, evidence: v.evidence ?? answer };
   return r;
 }

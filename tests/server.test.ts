@@ -24,14 +24,18 @@ describe("llm parsing", () => {
     { id: "convulsions", labelEn: "Conv", type: "boolean" },
   ];
   it("strips <think> and fences, takes first balanced object", () => {
-    const raw = '<think>{"x":1}</think>```json\n{"fields":{"weight_kg":{"value":"2.3","confidence":1.4,"evidence":"do point teen kilo"}}}\n``` trailing {}';
+    const raw =
+      '<think>{"x":1}</think>```json\n{"fields":{"weight_kg":{"value":"2.3","confidence":1.4,"evidence":"do point teen kilo"}}}\n``` trailing {}';
     expect(firstJsonObject(raw)).toContain('"fields"');
     const out = sanitiseExtraction(raw, defs);
     expect(out.weight_kg).toEqual({ value: 2.3, confidence: 1, evidence: "do point teen kilo" });
     expect(out.convulsions.value).toBeNull();
   });
   it("drops unknown fields and nulls invalid enums", () => {
-    const out = sanitiseExtraction('{"fields":{"hack":{"value":1},"feeding_status":{"value":"great","confidence":0.9,"evidence":"x"}}}', defs);
+    const out = sanitiseExtraction(
+      '{"fields":{"hack":{"value":1},"feeding_status":{"value":"great","confidence":0.9,"evidence":"x"}}}',
+      defs,
+    );
     expect(Object.keys(out).sort()).toEqual(["convulsions", "feeding_status", "weight_kg"]);
     expect(out.feeding_status.value).toBeNull();
   });
@@ -46,11 +50,19 @@ describe("env", () => {
     delete process.env.SARVAM_API_KEY;
     expect(getLlmConfig()).toBeNull();
     process.env.SARVAM_API_KEY = "x";
-    expect(getLlmConfig()).toMatchObject({ baseUrl: "https://api.sarvam.ai/v1", model: "sarvam-105b", authHeader: "api-subscription-key" });
+    expect(getLlmConfig()).toMatchObject({
+      baseUrl: "https://api.sarvam.ai/v1",
+      model: "sarvam-105b",
+      authHeader: "api-subscription-key",
+    });
     process.env.LLM_API_KEY = "k";
     process.env.LLM_BASE_URL = "https://example.invalid/v1/";
     process.env.LLM_MODEL = "m";
-    expect(getLlmConfig()).toMatchObject({ baseUrl: "https://example.invalid/v1", model: "m", authHeader: "authorization" });
+    expect(getLlmConfig()).toMatchObject({
+      baseUrl: "https://example.invalid/v1",
+      model: "m",
+      authHeader: "authorization",
+    });
     process.env = saved;
   });
 });

@@ -77,13 +77,25 @@ export default function AnmPage() {
     const hb = visits.filter((v) => v.type === "HBNC").map(flatRow);
     const an = visits.filter((v) => v.type === "ANC").map(flatRow);
     download(`bolti-diary-hbnc-${today}.csv`, toCsv(hb, HBNC_COLUMNS), "text/csv;charset=utf-8");
-    if (an.length) setTimeout(() => download(`bolti-diary-anc-${today}.csv`, toCsv(an, ANC_COLUMNS), "text/csv;charset=utf-8"), 300);
+    if (an.length)
+      setTimeout(
+        () => download(`bolti-diary-anc-${today}.csv`, toCsv(an, ANC_COLUMNS), "text/csv;charset=utf-8"),
+        300,
+      );
   };
   const exportJson = () => {
     const data = {
       exportedAt: new Date().toISOString(),
       note: "Synthetic demo data only",
-      visits: visits.map((v) => ({ ...flatRow(v), type: v.type, beneficiaryId: v.beneficiaryId, transcriptRaw: v.transcriptRaw, flags: v.flags, editLog: v.editLog, demoReplay: v.demoReplay })),
+      visits: visits.map((v) => ({
+        ...flatRow(v),
+        type: v.type,
+        beneficiaryId: v.beneficiaryId,
+        transcriptRaw: v.transcriptRaw,
+        flags: v.flags,
+        editLog: v.editLog,
+        demoReplay: v.demoReplay,
+      })),
       alerts,
       referrals,
       dueList: due,
@@ -124,7 +136,10 @@ export default function AnmPage() {
                 const v = visits.find((x) => x.id === a.visitId);
                 const age = v?.fields.age_days?.value;
                 return (
-                  <li key={a.id} className={`rounded-xl p-3 ring-1 ${a.acknowledged ? "bg-gray-50 ring-gray-200" : "bg-danger-light ring-red-200"}`}>
+                  <li
+                    key={a.id}
+                    className={`rounded-xl p-3 ring-1 ${a.acknowledged ? "bg-gray-50 ring-gray-200" : "bg-danger-light ring-red-200"}`}
+                  >
                     <p className="font-bold">
                       {a.acknowledged ? "✓ " : "⛔ "}
                       {b?.labelHi ?? "?"}
@@ -136,7 +151,9 @@ export default function AnmPage() {
                       {!a.acknowledged && (
                         <button
                           className="btn-outline text-sm"
-                          onClick={() => void db().alerts.update(a.id, { acknowledged: true, acknowledgedAt: Date.now() })}
+                          onClick={() =>
+                            void db().alerts.update(a.id, { acknowledged: true, acknowledgedAt: Date.now() })
+                          }
                         >
                           Mark acknowledged
                         </button>
@@ -203,14 +220,21 @@ export default function AnmPage() {
                 {shown.map((v) => (
                   <tr key={v.id} className="border-t">
                     <td className="py-2">
-                      <Link className="inline-flex min-h-tap items-center font-semibold text-brand underline" href={`/review/${v.id}`}>
+                      <Link
+                        className="inline-flex min-h-tap items-center font-semibold text-brand underline"
+                        href={`/review/${v.id}`}
+                      >
                         {ben(v.beneficiaryId)?.labelHi ?? "—"}
                       </Link>
                       {v.demoReplay && <span className="ml-1 text-xs text-amber-700">demo</span>}
                     </td>
                     <td>{v.type}</td>
                     <td>{v.state.meta.today}</td>
-                    <td>{v.hits.filter((h) => h.severity === "red").length ? `⛔ ${v.hits.filter((h) => h.severity === "red").length}` : "—"}</td>
+                    <td>
+                      {v.hits.filter((h) => h.severity === "red").length
+                        ? `⛔ ${v.hits.filter((h) => h.severity === "red").length}`
+                        : "—"}
+                    </td>
                     <td>{v.status === "confirmed" ? "✓ confirmed" : v.status}</td>
                   </tr>
                 ))}

@@ -14,7 +14,11 @@ export function backoffSec(attempts: number): number {
   return Math.min(MAX_BACKOFF_S, 2 ** Math.max(1, attempts));
 }
 
-export async function enqueueAudio(blob: Blob, context: PendingAudioRow["context"], lastError: string | null = null) {
+export async function enqueueAudio(
+  blob: Blob,
+  context: PendingAudioRow["context"],
+  lastError: string | null = null,
+) {
   const row: PendingAudioRow = {
     id: uid("pa"),
     blob,
@@ -59,7 +63,10 @@ export async function drainQueue() {
         });
         await d.visits.update(v.id, { status: "pending" });
         // Keep the blob until the record is confirmed; just link it.
-        await d.pendingAudio.update(item.id, { context: { ...item.context, visitId: v.id }, lastError: null });
+        await d.pendingAudio.update(item.id, {
+          context: { ...item.context, visitId: v.id },
+          lastError: null,
+        });
         await logDebug("queue_processed");
       } catch (e) {
         const attempts = item.attempts + 1;

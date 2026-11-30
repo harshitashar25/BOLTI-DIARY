@@ -8,7 +8,10 @@ export interface AudioMetrics {
 
 export type QualityReason = "too_short" | "too_quiet" | "clipped" | "few_words";
 
-export function qualityGate(m: Partial<AudioMetrics>, transcript?: string): { ok: boolean; reasons: QualityReason[] } {
+export function qualityGate(
+  m: Partial<AudioMetrics>,
+  transcript?: string,
+): { ok: boolean; reasons: QualityReason[] } {
   const reasons: QualityReason[] = [];
   if ((m.speechSec ?? 0) < 2) reasons.push("too_short");
   if ((m.meanRms ?? 0) < 0.015) reasons.push("too_quiet");

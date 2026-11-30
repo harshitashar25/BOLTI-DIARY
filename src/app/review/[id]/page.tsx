@@ -4,7 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/client/db";
-import { answerFollowup, confirmVisit, manualEdit, rerunVisit, saveState, unseenRed } from "@/lib/client/runVisit";
+import {
+  answerFollowup,
+  confirmVisit,
+  manualEdit,
+  rerunVisit,
+  saveState,
+  unseenRed,
+} from "@/lib/client/runVisit";
 import { getHealth } from "@/lib/client/api";
 import { getSetting } from "@/lib/client/settings";
 import { getClip } from "@/lib/client/demo";
@@ -88,11 +95,15 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
       <main className="mx-auto grid grid-cols-1 max-w-md gap-3 p-4 pb-40">
         <div className="flex flex-wrap gap-2 text-xs">
           {visit.demoReplay && <span className="chip bg-warn-light text-amber-900">▶ Demo replay</span>}
-          {visit.extractor === "llm-result" && !visit.demoReplay && <span className="chip bg-sky-100 text-sky-900">✨ AI-filled</span>}
+          {visit.extractor === "llm-result" && !visit.demoReplay && (
+            <span className="chip bg-sky-100 text-sky-900">✨ AI-filled</span>
+          )}
           {visit.extractor === "heuristic" && visit.sttProvider !== "manual" && (
             <span className="chip bg-gray-200 text-gray-800">Basic extraction</span>
           )}
-          <span className="chip bg-brand-light text-brand-dark">🎙 {providerBadge(visit.sttProvider, visit.demoReplay)}</span>
+          <span className="chip bg-brand-light text-brand-dark">
+            🎙 {providerBadge(visit.sttProvider, visit.demoReplay)}
+          </span>
           {confirmed && <span className="chip bg-brand text-white">✓ सेव</span>}
         </div>
 
@@ -139,7 +150,9 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
         {s.cannotCheck.length > 0 && (
           <Banner tone="warn">यह जाँच नहीं हो पाई: {s.cannotCheck.map(label).join(", ")}</Banner>
         )}
-        {openDis.length > 0 && <Banner tone="warn">दोबारा तसदीक़: {openDis.map((d) => label(d.fieldId)).join(", ")}</Banner>}
+        {openDis.length > 0 && (
+          <Banner tone="warn">दोबारा तसदीक़: {openDis.map((d) => label(d.fieldId)).join(", ")}</Banner>
+        )}
 
         {!confirmed && (
           <FollowupBubble
@@ -162,14 +175,23 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
           />
         )}
 
-        <RecordCard type={visit.type} fields={s.fields} onFieldTap={(fid) => !confirmed && setOpenField(fid)} />
+        <RecordCard
+          type={visit.type}
+          fields={s.fields}
+          onFieldTap={(fid) => !confirmed && setOpenField(fid)}
+        />
 
         <SmallCard
           title="ड्यू-लिस्ट अपडेट (Due list)"
           rows={[
             ["लाभार्थी", b?.id ?? "—"],
             ["यह विज़िट", confirmed ? "✓ हो गई" : "हाँ के बाद ✓"],
-            ["अगली विज़िट", String((visit.type === "HBNC" ? s.fields.next_due_date?.value : s.fields.nextDueDate?.value) ?? "—")],
+            [
+              "अगली विज़िट",
+              String(
+                (visit.type === "HBNC" ? s.fields.next_due_date?.value : s.fields.nextDueDate?.value) ?? "—",
+              ),
+            ],
             ["प्रकार", visit.type],
           ]}
         />
@@ -208,7 +230,10 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
               </div>
             ) : (
               <div className="grid gap-2">
-                <button className="min-h-tap text-left text-base font-semibold" onClick={() => void playText(s.readbackText, tts && !visit.demoReplay)}>
+                <button
+                  className="min-h-tap text-left text-base font-semibold"
+                  onClick={() => void playText(s.readbackText, tts && !visit.demoReplay)}
+                >
                   🔊 {s.readbackText}
                 </button>
                 <div className="grid grid-cols-[2fr_1fr_1fr] gap-2">
@@ -223,7 +248,14 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
                   >
                     हाँ
                   </button>
-                  <button className="btn-outline min-h-[64px]" onClick={() => setOpenField(schema.fields.find((f) => s.fields[f.id]?.status !== "ok")?.id ?? schema.fields[0].id)}>
+                  <button
+                    className="btn-outline min-h-[64px]"
+                    onClick={() =>
+                      setOpenField(
+                        schema.fields.find((f) => s.fields[f.id]?.status !== "ok")?.id ?? schema.fields[0].id,
+                      )
+                    }
+                  >
                     बदलें
                   </button>
                   <Link href={`/print/${id}`} className="btn-outline min-h-[64px] text-sm">

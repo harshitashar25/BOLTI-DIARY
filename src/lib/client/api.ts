@@ -47,7 +47,11 @@ export async function transcribeWav(
   fd.append("audio", wav, "visit.wav");
   let r: Response;
   try {
-    r = await fetch("/api/transcribe", { method: "POST", body: fd, headers: { "x-allow-overseas": allowOverseas ? "1" : "0" } });
+    r = await fetch("/api/transcribe", {
+      method: "POST",
+      body: fd,
+      headers: { "x-allow-overseas": allowOverseas ? "1" : "0" },
+    });
   } catch {
     throw new ApiError("offline", 0);
   }
@@ -59,7 +63,13 @@ export async function extractFields(
   transcript: string,
   visitType: VisitType,
 ): Promise<{ fields: ExtractedFields; provider: string }> {
-  const fields = spokenFields(visitType).map((f) => ({ id: f.id, labelEn: f.labelEn, type: f.type, unit: f.unit, enum: f.enum }));
+  const fields = spokenFields(visitType).map((f) => ({
+    id: f.id,
+    labelEn: f.labelEn,
+    type: f.type,
+    unit: f.unit,
+    enum: f.enum,
+  }));
   let r: Response;
   try {
     r = await fetch("/api/extract", {

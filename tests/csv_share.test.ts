@@ -16,7 +16,12 @@ describe("csv", () => {
 
 describe("share", () => {
   it("wa.me link strips non-digits and encodes text", () => {
-    const l = waAlertLink("+91 90000-00000", { name: "सुनीता कुमारी", ward: 3, ageDays: 7, reasons: ["तापमान"] });
+    const l = waAlertLink("+91 90000-00000", {
+      name: "सुनीता कुमारी",
+      ward: 3,
+      ageDays: 7,
+      reasons: ["तापमान"],
+    });
     expect(l.startsWith("https://wa.me/919000000000?text=")).toBe(true);
     const text = decodeURIComponent(l.split("text=")[1]);
     expect(text).toBe("ख़तरा: सुनीता कुमारी (वार्ड 3), 7 दिन। तापमान। कृपया देखें। (Bolti Diary demo)");
