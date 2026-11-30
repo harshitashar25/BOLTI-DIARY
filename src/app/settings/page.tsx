@@ -38,7 +38,7 @@ export default function SettingsPage() {
     <>
       <SyntheticBanner />
       <TopBar title="सेटिंग्स" />
-      <main className="mx-auto grid max-w-md gap-3 p-4 pb-16">
+      <main className="mx-auto grid grid-cols-1 max-w-md gap-3 p-4 pb-16">
         {msg && <Banner tone="ok">{msg}</Banner>}
         <section className="card grid gap-3">
           <div className="flex items-center gap-3">

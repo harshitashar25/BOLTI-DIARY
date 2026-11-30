@@ -102,7 +102,7 @@ export default function AnmPage() {
     <>
       <SyntheticBanner />
       <TopBar title={`ANM डैशबोर्ड · ${ANM.label}`} />
-      <main className="mx-auto grid max-w-3xl gap-4 p-4 pb-16">
+      <main className="mx-auto grid grid-cols-1 max-w-3xl gap-4 p-4 pb-16">
         <Banner tone="info">इसी ब्राउज़र के रिकॉर्ड (demo). Production syncs to a server.</Banner>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Kpi label="आज की विज़िट / visits today" value={kpi.today} />
@@ -203,7 +203,7 @@ export default function AnmPage() {
                 {shown.map((v) => (
                   <tr key={v.id} className="border-t">
                     <td className="py-2">
-                      <Link className="font-semibold text-brand underline" href={`/review/${v.id}`}>
+                      <Link className="inline-flex min-h-tap items-center font-semibold text-brand underline" href={`/review/${v.id}`}>
                         {ben(v.beneficiaryId)?.labelHi ?? "—"}
                       </Link>
                       {v.demoReplay && <span className="ml-1 text-xs text-amber-700">demo</span>}

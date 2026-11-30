@@ -85,7 +85,7 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
     <>
       <SyntheticBanner />
       <TopBar title="रिकॉर्ड जाँचें" />
-      <main className="mx-auto grid max-w-md gap-3 p-4 pb-40">
+      <main className="mx-auto grid grid-cols-1 max-w-md gap-3 p-4 pb-40">
         <div className="flex flex-wrap gap-2 text-xs">
           {visit.demoReplay && <span className="chip bg-warn-light text-amber-900">▶ Demo replay</span>}
           {visit.extractor === "llm-result" && !visit.demoReplay && <span className="chip bg-sky-100 text-sky-900">✨ AI-filled</span>}
@@ -208,7 +208,7 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
               </div>
             ) : (
               <div className="grid gap-2">
-                <button className="text-left text-base font-semibold" onClick={() => void playText(s.readbackText, tts && !visit.demoReplay)}>
+                <button className="min-h-tap text-left text-base font-semibold" onClick={() => void playText(s.readbackText, tts && !visit.demoReplay)}>
                   🔊 {s.readbackText}
                 </button>
                 <div className="grid grid-cols-[2fr_1fr_1fr] gap-2">

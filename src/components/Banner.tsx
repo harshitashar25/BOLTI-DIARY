@@ -27,9 +27,9 @@ export function Banner({
   return (
     <div className={`flex items-start gap-2 rounded-xl px-3 py-2 text-sm ring-1 ${cls}`}>
       <span aria-hidden>{icon}</span>
-      <div className="flex-1">{children}</div>
+      <div className="min-w-0 flex-1 break-words">{children}</div>
       {onClose && (
-        <button onClick={onClose} className="-my-1 min-h-[40px] min-w-[40px] font-bold" aria-label="बंद करें">
+        <button onClick={onClose} className="-my-2 min-h-tap min-w-tap text-xl font-bold" aria-label="बंद करें">
           ×
         </button>
       )}

@@ -240,7 +240,7 @@ function ListenInner() {
     <>
       <SyntheticBanner />
       <TopBar title={clip ? `Demo replay · ${clip.id}` : "सुन रही हूँ"} />
-      <main className="mx-auto grid max-w-md gap-4 p-4">
+      <main className="mx-auto grid grid-cols-1 max-w-md gap-4 p-4">
         {phase === "recording" && (
           <section className="card grid gap-3">
             <p className="text-center text-xl font-bold text-brand">बोल रही हूँ… 🎤</p>

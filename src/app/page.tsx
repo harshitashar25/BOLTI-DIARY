@@ -75,14 +75,14 @@ export default function Home() {
     <>
       <SyntheticBanner />
       <TopBar title="Bolti Diary" back={null} />
-      <main className="mx-auto grid max-w-md gap-4 p-4 pb-16">
+      <main className="mx-auto grid grid-cols-1 max-w-md gap-4 p-4 pb-16">
         {settings && !settings.dismissed && (
           <Banner tone="info" onClose={() => void setSetting("consentBannerDismissed", true)}>
             माइक और आवाज़-सेवा (Sarvam) इस्तेमाल करने से पहले सहमति चाहिए। आवाज़ सिर्फ़ लिखने के लिए भेजी जाती है और रिकॉर्ड सेव होते ही मिटा दी
             जाती है।{" "}
             {!settings.consent && (
               <button
-                className="font-bold underline"
+                className="btn mt-1 min-h-tap bg-brand px-4 text-white"
                 onClick={async () => {
                   await setSetting("consent", true);
                   await setSetting("consentBannerDismissed", true);
@@ -97,7 +97,7 @@ export default function Home() {
         <div>
           <p className="text-gray-600">
             नमस्ते, {ASHA.nameHi} 🙏{" "}
-            <button className="text-sm text-brand underline" onClick={() => void playPhrase("welcome")}>
+            <button className="min-h-tap min-w-tap text-xl" aria-label="सुनिए" onClick={() => void playPhrase("welcome")}>
               🔊
             </button>
           </p>
