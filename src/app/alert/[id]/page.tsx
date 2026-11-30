@@ -5,7 +5,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/client/db";
 import { markAlerted } from "@/lib/client/runVisit";
 import { AlertView } from "@/components/AlertView";
-import { playPhrase } from "@/lib/audio/play";
+import { playPhrase, stopAudio } from "@/lib/audio/play";
 import { ANM } from "@/lib/core/seedData";
 import { telLink, waAlertLink } from "@/lib/core/share";
 
@@ -31,6 +31,7 @@ export default function AlertPage({ params }: { params: { id: string } }) {
       id,
       red.map((h) => h.ruleId),
     );
+    stopAudio(); // nothing else may talk over the alert
     if (top?.audioId) void playPhrase(top.audioId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visit]);

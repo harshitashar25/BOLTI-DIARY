@@ -14,6 +14,7 @@ export function FollowupBubble({
   visit,
   demoAnswers,
   liveMic,
+  paused = false,
   browserStt = false,
   allowOverseas,
   onAnswer,
@@ -23,6 +24,8 @@ export function FollowupBubble({
   visit: VisitRow;
   demoAnswers: { fieldId: string; answerTranscript: string }[] | null;
   liveMic: boolean;
+  /** a red alert is about to be shown: don't ask or listen yet */
+  paused?: boolean;
   /** no Sarvam key: listen with the browser's speech recognition */
   browserStt?: boolean;
   allowOverseas: boolean;
@@ -62,7 +65,7 @@ export function FollowupBubble({
   };
 
   useEffect(() => {
-    if (!q) return;
+    if (!q || paused) return;
     const key = `${visit.id}:${visit.followupCount}:${q.questionId}`;
     if (runKey.current === key) return;
     runKey.current = key;
@@ -98,7 +101,7 @@ export function FollowupBubble({
       stt.current?.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q?.questionId, visit.followupCount, visit.id]);
+  }, [q?.questionId, visit.followupCount, visit.id, paused]);
 
   const listen = async () => {
     setTyped("");
@@ -173,7 +176,7 @@ export function FollowupBubble({
       </section>
     );
   }
-  if (!q) return null;
+  if (!q || paused) return null;
 
   const text = PHRASES[q.questionId] ?? q.questionId;
   return (

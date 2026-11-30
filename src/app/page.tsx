@@ -62,9 +62,8 @@ export default function Home() {
   const ws = weekStart(today);
   const we = addDays(ws, 6);
   const weekDue = due.filter((x) => x.date >= ws && x.date <= we);
-  const weekDone = visits.filter(
-    (v) => v.status === "confirmed" && v.state.meta.today >= ws && v.state.meta.today <= we,
-  ).length;
+  // Households whose due visit this week is done (not the number of saved records).
+  const weekDone = weekDue.filter((x) => x.done).length;
   const openToday = due.filter((x) => !x.done && x.date <= today);
   const drafts = visits.filter((v) => v.status !== "confirmed");
   const benName = (id: string | null) => bens.find((b) => b.id === id)?.labelHi ?? "परिवार नहीं चुना";
@@ -119,7 +118,7 @@ export default function Home() {
 
         <div className="flex flex-wrap gap-2">
           <span className="chip bg-brand-light text-brand-dark">
-            📒 इस हफ़्ते: {weekDone}/{Math.max(weekDue.length, weekDone)} visits documented
+            📒 इस हफ़्ते: {weekDone}/{weekDue.length} visits documented
           </span>
           {!online && <span className="chip bg-gray-200 text-gray-800">📴 ऑफ़लाइन</span>}
           {waiting > 0 && (

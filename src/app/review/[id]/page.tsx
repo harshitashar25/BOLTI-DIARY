@@ -24,7 +24,7 @@ import { RecordCard, SmallCard } from "@/components/RecordCard";
 import { EvidenceSheet } from "@/components/EvidenceSheet";
 import { HouseholdPicker } from "@/components/HouseholdPicker";
 import { FollowupBubble } from "@/components/FollowupBubble";
-import { playText, playPhrase } from "@/lib/audio/play";
+import { playText, playPhrase, stopAudio } from "@/lib/audio/play";
 import { providerBadge } from "@/components/format";
 import type { VisitType } from "@/lib/core/types";
 
@@ -48,24 +48,41 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
       setTts(!!h?.keys.sarvam);
       setBrowserStt(!h?.keys.sarvam && browserSttAvailable());
     });
-    return () => confirmStt.current?.abort();
     void getSetting<boolean>("overseas", false).then(setOverseas);
+    // Leaving this screen (e.g. to the Alert) silences any read-back or listening still running.
+    return () => {
+      confirmStt.current?.abort();
+      stopAudio();
+    };
   }, []);
 
   const s = visit?.state;
   const awaitingQuestions = !!s && (s.followupQueue.length > 0 || s.chipsNeeded);
+  // A new red alert always goes first: no read-back or next question until it has been shown.
+  const pendingAlert = !!visit && visit.status !== "confirmed" && unseenRed(visit).length > 0;
+
+  useEffect(() => {
+    if (pendingAlert) {
+      stopAudio();
+      router.push(`/alert/${id}`);
+    }
+  }, [pendingAlert, id, router]);
 
   // Read-back once follow-ups are done.
   useEffect(() => {
-    if (!visit || !s || awaitingQuestions || visit.status === "confirmed") return;
+    if (!visit || !s || awaitingQuestions || pendingAlert || visit.status === "confirmed") return;
     const key = `${visit.id}:${s.readbackText}`;
     if (readKey.current === key) return;
     readKey.current = key;
+    let cancelled = false;
     void (async () => {
       const h = await getHealth();
+      if (cancelled) return;
       const useServerTts = !!h?.keys.sarvam && !visit.demoReplay;
       const m = await playText(s.readbackText, useServerTts);
+      if (cancelled) return;
       if (m !== "none") await playPhrase("confirm_prompt");
+      if (cancelled) return;
       // Live visit without a Sarvam key: listen for a spoken "हाँ" / "बदलें".
       if (visit.demoReplay || h?.keys.sarvam || !browserSttAvailable()) return;
       setVoiceConfirm("listening");
@@ -84,7 +101,10 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
         if (/badl|बदल/.test(low)) {
           setVoiceConfirm("");
           setOpenField(schemaFor(visit.type).fields.find((f) => s.fields[f.id]?.status !== "ok")?.id ?? null);
-        } else if (parseYesNo(said) !== false && (parseYesNo(said) === true || /sahi|सही|ठीक|theek/.test(low))) {
+        } else if (
+          parseYesNo(said) !== false &&
+          (parseYesNo(said) === true || /sahi|सही|ठीक|theek/.test(low))
+        ) {
           setVoiceConfirm(`heard:${said}`);
           setSaving(true);
           await confirmVisit(visit.id);
@@ -96,7 +116,11 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
         setVoiceConfirm("");
       }
     })();
-  }, [visit, s, awaitingQuestions, tts]);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visit?.id, s?.readbackText, awaitingQuestions, pendingAlert, visit?.status]);
 
   if (visit === undefined) return <p className="p-4">…</p>;
   if (!visit || !s)
@@ -199,6 +223,7 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
             visit={visit}
             demoAnswers={visit.demoReplay ? (clip?.followups ?? []) : null}
             liveMic={!visit.demoReplay}
+            paused={pendingAlert}
             browserStt={browserStt}
             allowOverseas={overseas}
             onAnswer={async (qid, a) => {

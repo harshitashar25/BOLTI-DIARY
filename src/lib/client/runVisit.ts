@@ -206,7 +206,7 @@ export async function confirmVisit(visitId: string) {
     await d.pendingAudio.bulkDelete(audio.filter((a) => a.context.visitId === visitId).map((a) => a.id));
     if (v.beneficiaryId) {
       const due = await d.dueList.where("beneficiaryId").equals(v.beneficiaryId).toArray();
-      const open = due.find((x) => !x.done && x.date <= today) ?? due.find((x) => !x.done);
+      const open = due.find((x) => !x.done && x.date <= today); // never tick off a future visit
       if (open) await d.dueList.update(open.id, { done: true, doneVisitId: visitId, completedDate: today });
       const nextDate = (v.type === "HBNC" ? v.fields.next_due_date?.value : v.fields.nextDueDate?.value) as
         string | null;
