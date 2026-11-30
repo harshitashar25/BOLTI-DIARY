@@ -9,6 +9,7 @@ import { schemaFor } from "@/lib/core/schemas";
 import { ANM } from "@/lib/core/seedData";
 import { waAlertLink } from "@/lib/core/share";
 import { SyntheticBanner, Banner } from "@/components/Banner";
+import { useLiveMode } from "@/lib/client/api";
 import { TopBar } from "@/components/TopBar";
 
 type Filter = "all" | "alerts" | "pending" | "confirmed";
@@ -41,6 +42,7 @@ export default function AnmPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const today = todayStr();
   const ben = (id: string | null) => bens.find((b) => b.id === id);
+  const live = useLiveMode();
 
   const kpi = useMemo(() => {
     const todayV = visits.filter((v) => v.state.meta.today === today);
@@ -55,7 +57,9 @@ export default function AnmPage() {
     const n = visits.length || 1;
     return {
       today: todayV.length,
-      openAlerts: alerts.filter((a) => a.severity === "red" && !a.acknowledged).length,
+      // visits with at least one unacknowledged red alert (matches the alert list)
+      openAlerts: new Set(alerts.filter((a) => a.severity === "red" && !a.acknowledged).map((a) => a.visitId))
+        .size,
       complete: visits.length ? Math.round((reqOk / Math.max(1, req)) * 100) : 0,
       avgFollowups: (visits.reduce((s, v) => s + v.followupCount, 0) / n).toFixed(1),
       reprompts: visits.reduce((s, v) => s + v.repromptCount, 0),
@@ -103,152 +107,250 @@ export default function AnmPage() {
     download(`bolti-diary-${today}.json`, JSON.stringify(data, null, 2), "application/json");
   };
 
-  const Kpi = ({ label, value }: { label: string; value: string | number }) => (
-    <div className="rounded-xl bg-white p-3 text-center ring-1 ring-black/5">
-      <p className="text-2xl font-extrabold text-brand">{value}</p>
-      <p className="text-xs text-gray-600">{label}</p>
-    </div>
-  );
+  // One alert card per visit (a visit can trip several rules, e.g. N08 + N01).
+  const alertGroups = useMemo(() => {
+    const byVisit = new Map<string, typeof alerts>();
+    for (const a of alerts.filter((x) => x.severity === "red")) {
+      byVisit.set(a.visitId, [...(byVisit.get(a.visitId) ?? []), a]);
+    }
+    return [...byVisit.entries()]
+      .map(([visitId, list]) => ({
+        visitId,
+        list,
+        open: list.some((a) => !a.acknowledged),
+        at: Math.max(...list.map((a) => a.createdAt)),
+      }))
+      .sort((x, y) => Number(y.open) - Number(x.open) || y.at - x.at);
+  }, [alerts]);
+
+  const time = (ms: number) =>
+    new Date(ms).toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
+  const redCount = (v: VisitRow) => v.hits.filter((h) => h.severity === "red").length;
+  const StatusChip = ({ v }: { v: VisitRow }) =>
+    v.status === "confirmed" ? (
+      <span className="chip bg-brand-light text-brand-dark">✓ confirmed</span>
+    ) : (
+      <span className="chip bg-warn-light text-amber-900">
+        ⏳ {v.status === "pending" ? "pending" : "draft"}
+      </span>
+    );
+  const AlertChip = ({ v }: { v: VisitRow }) =>
+    redCount(v) ? (
+      <span className="chip bg-danger-light text-red-800">⛔ {redCount(v)}</span>
+    ) : (
+      <span className="text-gray-400">—</span>
+    );
+
+  const kpis: [string, string, string | number, string?][] = [
+    ["आज की विज़िट", "visits today", kpi.today],
+    ["खुले अलर्ट", "open alerts", kpi.openAlerts, kpi.openAlerts ? "text-danger" : undefined],
+    ["ज़रूरी खाने भरे", "required complete", `${kpi.complete}%`],
+    ["औसत सवाल", "avg follow-ups", kpi.avgFollowups],
+    ["दोबारा बोलना", "re-prompts", kpi.reprompts],
+    ["क्रॉस-चेक मतभेद", "disagreements", kpi.disagreements],
+  ];
 
   return (
     <>
       <SyntheticBanner />
-      <TopBar title={`ANM डैशबोर्ड · ${ANM.label}`} />
-      <main className="mx-auto grid grid-cols-1 max-w-3xl gap-4 p-4 pb-16">
-        <Banner tone="info">इसी ब्राउज़र के रिकॉर्ड (demo). Production syncs to a server.</Banner>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <Kpi label="आज की विज़िट / visits today" value={kpi.today} />
-          <Kpi label="खुले अलर्ट / open alerts" value={kpi.openAlerts} />
-          <Kpi label="ज़रूरी खाने भरे / required complete" value={`${kpi.complete}%`} />
-          <Kpi label="औसत सवाल / avg follow-ups" value={kpi.avgFollowups} />
-          <Kpi label="दोबारा बोलना / re-prompts" value={kpi.reprompts} />
-          <Kpi label="क्रॉस-चेक मतभेद / disagreements" value={kpi.disagreements} />
+      <TopBar title={`ANM डैशबोर्ड · ${ANM.nameHi}`} />
+      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4 pb-16">
+        <Banner tone="info">
+          {live === false
+            ? "इसी ब्राउज़र के रिकॉर्ड (demo). Production syncs to a server."
+            : "इसी ब्राउज़र के रिकॉर्ड · Production syncs to a server."}
+        </Banner>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {kpis.map(([hi, en, value, cls]) => (
+            <div
+              key={en}
+              className="flex min-h-[96px] flex-col justify-between rounded-2xl bg-white p-3 ring-1 ring-black/5"
+            >
+              <p className={`text-3xl font-extrabold leading-none ${cls ?? "text-brand"}`}>{value}</p>
+              <p className="text-sm font-semibold leading-tight text-gray-800">
+                {hi}
+                <span className="block text-xs font-normal text-gray-500">{en}</span>
+              </p>
+            </div>
+          ))}
         </div>
 
-        <section className="card">
-          <h2 className="mb-2 text-lg font-bold">अलर्ट (Alerts)</h2>
-          <ul className="grid gap-2">
-            {alerts
-              .filter((a) => a.severity === "red")
-              .sort((a, b) => b.createdAt - a.createdAt)
-              .map((a) => {
-                const b = ben(a.beneficiaryId);
-                const v = visits.find((x) => x.id === a.visitId);
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          <section className="card lg:col-span-5">
+            <h2 className="mb-3 text-lg font-bold">
+              अलर्ट (Alerts){" "}
+              <span className="text-sm font-normal text-gray-500">
+                {alertGroups.filter((g) => g.open).length} खुले · {alertGroups.length} कुल
+              </span>
+            </h2>
+            <ul className="grid gap-3">
+              {alertGroups.map((g) => {
+                const v = visits.find((x) => x.id === g.visitId);
+                const b = ben(v?.beneficiaryId ?? g.list[0].beneficiaryId);
                 const age = v?.fields.age_days?.value;
                 return (
                   <li
-                    key={a.id}
-                    className={`rounded-xl p-3 ring-1 ${a.acknowledged ? "bg-gray-50 ring-gray-200" : "bg-danger-light ring-red-200"}`}
+                    key={g.visitId}
+                    className={`rounded-2xl p-3 ring-1 ${g.open ? "bg-danger-light ring-red-200" : "bg-gray-50 ring-gray-200"}`}
                   >
-                    <p className="font-bold">
-                      {a.acknowledged ? "✓ " : "⛔ "}
-                      {b?.labelHi ?? "?"}
-                    </p>
-                    <p className="text-sm">
-                      {a.messageHi} <span className="text-xs text-gray-500">({a.ruleId})</span>
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {!a.acknowledged && (
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-bold leading-snug">
+                        {g.open ? "⛔ " : "✓ "}
+                        {b?.labelHi ?? "?"}
+                      </p>
+                      <span className="shrink-0 text-xs text-gray-500">{time(g.at)}</span>
+                    </div>
+                    <ul className="mt-1 list-disc pl-5 text-sm leading-snug">
+                      {g.list.map((a) => (
+                        <li key={a.id}>
+                          {a.messageHi} <span className="text-xs text-gray-500">{a.ruleId}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {g.open ? (
                         <button
-                          className="btn-outline text-sm"
+                          className="btn-outline px-2 text-sm"
                           onClick={() =>
-                            void db().alerts.update(a.id, { acknowledged: true, acknowledgedAt: Date.now() })
+                            void Promise.all(
+                              g.list.map((a) =>
+                                db().alerts.update(a.id, { acknowledged: true, acknowledgedAt: Date.now() }),
+                              ),
+                            )
                           }
                         >
-                          Mark acknowledged
+                          ✓ Acknowledge
                         </button>
+                      ) : (
+                        <span className="flex items-center justify-center text-sm font-semibold text-brand">
+                          ✓ देख लिया
+                        </span>
                       )}
                       <a
-                        className="btn bg-[#128C7E] text-sm text-white"
+                        className="btn bg-[#128C7E] px-2 text-sm text-white"
                         target="_blank"
                         rel="noopener noreferrer"
                         href={waAlertLink(ANM.phone, {
                           name: b?.motherNameHi ?? b?.displayNameHi ?? "?",
                           ward: b?.ward ?? null,
                           ageDays: typeof age === "number" ? age : null,
-                          reasons: [a.messageHi],
+                          reasons: g.list.map((a) => a.messageHi),
                         })}
                       >
                         WhatsApp
                       </a>
-                      <Link className="btn text-sm text-brand" href={`/review/${a.visitId}`}>
+                      <Link className="btn-outline px-2 text-sm" href={`/review/${g.visitId}`}>
                         रिकॉर्ड →
                       </Link>
                     </div>
                   </li>
                 );
               })}
-            {!alerts.some((a) => a.severity === "red") && <li className="text-gray-500">कोई अलर्ट नहीं</li>}
-          </ul>
-        </section>
+              {!alertGroups.length && <li className="text-gray-500">कोई अलर्ट नहीं</li>}
+            </ul>
+          </section>
 
-        <section className="card">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <h2 className="flex-1 text-lg font-bold">विज़िट (Visits)</h2>
-            <button className="btn-outline text-sm" onClick={exportCsv}>
-              ⬇ CSV
-            </button>
-            <button className="btn-outline text-sm" onClick={exportJson}>
-              ⬇ JSON
-            </button>
-          </div>
-          <div className="mb-2 flex flex-wrap gap-2" role="tablist">
-            {(["all", "alerts", "pending", "confirmed"] as Filter[]).map((f) => (
-              <button
-                key={f}
-                role="tab"
-                aria-selected={filter === f}
-                className={`btn text-sm ${filter === f ? "bg-brand text-white" : "bg-gray-100"}`}
-                onClick={() => setFilter(f)}
-              >
-                {{ all: "All", alerts: "Alerts", pending: "Pending", confirmed: "Confirmed" }[f]}
+          <section className="card lg:col-span-7">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <h2 className="flex-1 text-lg font-bold">विज़िट (Visits)</h2>
+              <button className="btn-outline text-sm" onClick={exportCsv}>
+                ⬇ CSV
               </button>
-            ))}
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] text-sm">
+              <button className="btn-outline text-sm" onClick={exportJson}>
+                ⬇ JSON
+              </button>
+            </div>
+            <div className="mb-3 grid grid-cols-4 gap-2" role="tablist">
+              {(["all", "alerts", "pending", "confirmed"] as Filter[]).map((f) => (
+                <button
+                  key={f}
+                  role="tab"
+                  aria-selected={filter === f}
+                  className={`btn px-1 text-sm ${filter === f ? "bg-brand text-white" : "bg-gray-100"}`}
+                  onClick={() => setFilter(f)}
+                >
+                  {{ all: "All", alerts: "Alerts", pending: "Pending", confirmed: "Confirmed" }[f]}
+                </button>
+              ))}
+            </div>
+
+            {/* Phones: stacked rows */}
+            <ul className="grid gap-2 sm:hidden">
+              {shown.map((v) => (
+                <li key={v.id}>
+                  <Link
+                    href={`/review/${v.id}`}
+                    className="flex min-h-tap items-center gap-3 rounded-xl p-2 ring-1 ring-gray-200"
+                  >
+                    <span className="flex-1">
+                      <span className="block font-semibold text-brand">
+                        {ben(v.beneficiaryId)?.labelHi ?? "—"}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {v.type} · {v.state.meta.today} {time(v.createdAt)}
+                        {v.demoReplay ? " · demo" : ""}
+                      </span>
+                    </span>
+                    <span className="flex flex-col items-end gap-1">
+                      <AlertChip v={v} />
+                      <StatusChip v={v} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            {/* Tablet / desktop: aligned table */}
+            <table className="hidden w-full table-fixed text-sm sm:table">
+              <colgroup>
+                <col />
+                <col className="w-20" />
+                <col className="w-36" />
+                <col className="w-20" />
+                <col className="w-32" />
+              </colgroup>
               <thead>
-                <tr className="text-left text-gray-500">
-                  <th className="py-1">लाभार्थी</th>
-                  <th>Type</th>
-                  <th>Date</th>
-                  <th>Alerts</th>
-                  <th>Status</th>
+                <tr className="border-b text-left text-xs uppercase tracking-wide text-gray-500">
+                  <th className="py-2 pr-2 font-semibold">लाभार्थी</th>
+                  <th className="px-2 font-semibold">Type</th>
+                  <th className="px-2 font-semibold">Date</th>
+                  <th className="px-2 text-center font-semibold">Alerts</th>
+                  <th className="pl-2 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((v) => (
-                  <tr key={v.id} className="border-t">
-                    <td className="py-2">
+                  <tr key={v.id} className="border-b last:border-0 hover:bg-gray-50">
+                    <td className="py-2 pr-2 align-middle">
                       <Link
-                        className="inline-flex min-h-tap items-center font-semibold text-brand underline"
+                        className="block min-h-tap content-center truncate font-semibold text-brand underline"
                         href={`/review/${v.id}`}
                       >
                         {ben(v.beneficiaryId)?.labelHi ?? "—"}
                       </Link>
-                      {v.demoReplay && <span className="ml-1 text-xs text-amber-700">demo</span>}
+                      {v.demoReplay && <span className="text-xs text-amber-700">demo replay</span>}
                     </td>
-                    <td>{v.type}</td>
-                    <td>{v.state.meta.today}</td>
-                    <td>
-                      {v.hits.filter((h) => h.severity === "red").length
-                        ? `⛔ ${v.hits.filter((h) => h.severity === "red").length}`
-                        : "—"}
+                    <td className="px-2 align-middle">
+                      <span className="chip bg-gray-100 text-gray-700">{v.type}</span>
                     </td>
-                    <td>{v.status === "confirmed" ? "✓ confirmed" : v.status}</td>
+                    <td className="px-2 align-middle tabular-nums text-gray-700">
+                      {v.state.meta.today}
+                      <span className="block text-xs text-gray-500">{time(v.createdAt)}</span>
+                    </td>
+                    <td className="px-2 text-center align-middle">
+                      <AlertChip v={v} />
+                    </td>
+                    <td className="pl-2 align-middle">
+                      <StatusChip v={v} />
+                    </td>
                   </tr>
                 ))}
-                {!shown.length && (
-                  <tr>
-                    <td colSpan={5} className="py-3 text-gray-500">
-                      कोई रिकॉर्ड नहीं
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
-          </div>
-        </section>
+            {!shown.length && <p className="py-3 text-gray-500">कोई रिकॉर्ड नहीं</p>}
+          </section>
+        </div>
       </main>
     </>
   );
