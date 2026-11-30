@@ -1,6 +1,7 @@
 // Phrase bank (Devanagari). Audio ids map to public/audio/<id>.wav when generated.
 export const PHRASES: Record<string, string> = {
   welcome: "नमस्ते। आज का काम देखिए।",
+  listen_cue: "बोलिए, मैं सुन रही हूँ।",
   q_temp: "बच्चे का तापमान कितना था?",
   q_weight: "बच्चे का वज़न कितना है?",
   q_feeding: "क्या बच्चा ठीक से दूध पी रहा है?",

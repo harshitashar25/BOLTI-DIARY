@@ -23,7 +23,7 @@ import { PHRASES, KEY_NOT_SET } from "@/lib/i18n/hi";
 import type { Beneficiary } from "@/lib/core/types";
 import { uid } from "@/lib/core/uid";
 
-type Phase = "idle" | "recording" | "processing" | "noise" | "disambig" | "pick" | "error" | "queued";
+type Phase = "idle" | "cue" | "recording" | "processing" | "noise" | "disambig" | "pick" | "error" | "queued";
 
 function ListenInner() {
   const router = useRouter();
@@ -87,6 +87,12 @@ function ListenInner() {
     const nv = await rerunVisit(visit.id, { beneficiaryId: id });
     if (nv) go(nv);
   };
+
+  // Spoken "बोलिए, मैं सुन रही हूँ" — finishes before the mic opens so it is not recorded.
+  const cue = useCallback(async () => {
+    setPhase("cue");
+    await Promise.race([playPhrase("listen_cue", PHRASES.listen_cue), new Promise((r) => setTimeout(r, 4000))]);
+  }, []);
 
   const noise = async () => {
     setPhase("noise");
@@ -219,6 +225,7 @@ function ListenInner() {
   const startBrowser = useCallback(async () => {
     setMode("browser");
     setTyped("");
+    await cue();
     setPhase("recording");
     const t0 = Date.now();
     timer.current = setInterval(() => setSeconds(Math.floor((Date.now() - t0) / 1000)), 250);
@@ -240,7 +247,7 @@ function ListenInner() {
       setErrorCode((e as Error).message === "mic_unavailable" ? "mic_unavailable" : "stt_failed");
       setPhase("error");
     }
-  }, [processText]);
+  }, [processText, cue]);
 
   const stopAny = useCallback(() => {
     if (stt.current) {
@@ -258,6 +265,7 @@ function ListenInner() {
       return setPhase("error");
     }
     try {
+      await cue();
       const h = await startCapture({ onAutoStop: () => void stopLive(), maxSec: 90 });
       cap.current = h;
       setAnalyser(h.analyser);
@@ -268,7 +276,7 @@ function ListenInner() {
       setErrorCode("mic_unavailable");
       setPhase("error");
     }
-  }, [stopLive, startBrowser]);
+  }, [stopLive, startBrowser, cue]);
 
   useEffect(() => {
     if (started.current) return;
@@ -310,9 +318,15 @@ function ListenInner() {
       <SyntheticBanner />
       <TopBar title={clip ? `Demo replay · ${clip.id}` : "सुन रही हूँ"} />
       <main className="mx-auto grid grid-cols-1 max-w-md gap-4 p-4">
+        {phase === "cue" && (
+          <section className="card grid gap-3 text-center">
+            <p className="text-2xl font-bold text-brand">बोलिए, मैं सुन रही हूँ 🎤</p>
+            <p className="text-sm text-gray-500">माइक खुल रहा है…</p>
+          </section>
+        )}
         {phase === "recording" && (
           <section className="card grid gap-3">
-            <p className="text-center text-xl font-bold text-brand">बोल रही हूँ… 🎤</p>
+            <p className="text-center text-xl font-bold text-brand">{clip ? "बोल रही हूँ… 🎤" : "बोलिए… सुन रही हूँ 🎤"}</p>
             <Waveform analyser={analyser} active />
             <p className="text-center font-mono text-2xl">
               {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}
