@@ -5,7 +5,7 @@
 1. Start the app: `docker compose up --build` (or `npm run build && npm start`).
 2. Open **Google Chrome** at **http://localhost:3000**. The microphone needs `localhost` or HTTPS; Chrome or Edge are needed for keyless voice input.
 3. Stay **online**. Without a Sarvam key, the live mic uses Chrome's own speech recognition (labelled "Browser STT (Chrome, demo only)"). For an offline take, use **DEMO MODE** instead (Part B).
-4. **⚙ Settings → Reset demo data** so the dashboard starts clean.
+4. **⚙ सेटिंग्स → ↺ Reset demo data** right before every take. This brings back all 5 due visits (including Sunita Kumari, Ward 3) and clears test records. If Ward 3 already shows "✓ हो गई", you forgot this step.
 5. Turn the volume up: the app speaks every question. Wait for **"🎤 बोलिए… सुन रही हूँ"** before you answer.
 
 ## Part A: live voice visit (Clip A story, spoken by you)

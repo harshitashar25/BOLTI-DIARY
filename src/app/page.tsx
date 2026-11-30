@@ -65,6 +65,9 @@ export default function Home() {
   // Households whose due visit this week is done (not the number of saved records).
   const weekDone = weekDue.filter((x) => x.done).length;
   const openToday = due.filter((x) => !x.done && x.date <= today);
+  // Today's list keeps finished visits (ticked, at the bottom) so the list always matches the counter.
+  const doneToday = due.filter((x) => x.done && x.completedDate === today);
+  const todayList = [...openToday, ...doneToday];
   const drafts = visits.filter((v) => v.status !== "confirmed");
   const benName = (id: string | null) => bens.find((b) => b.id === id)?.labelHi ?? "परिवार नहीं चुना";
 
@@ -173,10 +176,12 @@ export default function Home() {
         )}
 
         <section>
-          <h2 className="mb-2 font-bold">आज की विज़िट ({openToday.length})</h2>
+          <h2 className="mb-2 font-bold">
+            आज की विज़िट ({openToday.length} बाक़ी · {doneToday.length} हो गईं)
+          </h2>
           <ul className="grid gap-2">
-            {openToday.map((d) => (
-              <li key={d.id} className="card flex items-center gap-3">
+            {todayList.map((d) => (
+              <li key={d.id} className={`card flex items-center gap-3 ${d.done ? "opacity-70" : ""}`}>
                 <span className="text-2xl" aria-hidden>
                   {d.type === "HBNC" ? "👶" : "🤰"}
                 </span>
@@ -186,7 +191,20 @@ export default function Home() {
                     {d.type === "HBNC" ? "HBNC – नवजात विज़िट" : "ANC – गर्भवती विज़िट"}
                   </p>
                 </div>
-                <span className="chip bg-gray-100 text-gray-700">बाक़ी</span>
+                {d.done ? (
+                  d.doneVisitId ? (
+                    <Link
+                      href={`/review/${d.doneVisitId}`}
+                      className="chip min-h-tap bg-brand-light text-brand-dark"
+                    >
+                      ✓ हो गई
+                    </Link>
+                  ) : (
+                    <span className="chip bg-brand-light text-brand-dark">✓ हो गई</span>
+                  )
+                ) : (
+                  <span className="chip bg-gray-100 text-gray-700">बाक़ी</span>
+                )}
               </li>
             ))}
             {!openToday.length && <li className="text-gray-500">आज की सारी विज़िट हो गईं ✓</li>}
