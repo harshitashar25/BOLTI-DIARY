@@ -5,6 +5,7 @@ import { PHRASES, SWEEP_CHIPS } from "@/lib/i18n/hi";
 import { playPhrase } from "@/lib/audio/play";
 import { startCapture, type CaptureHandle } from "@/lib/audio/capture";
 import { transcribeWav } from "@/lib/client/api";
+import { listenOnce, type ListenHandle } from "@/lib/audio/browserStt";
 import { Waveform } from "./Waveform";
 
 type Phase = "asking" | "listening" | "thinking" | "typing" | "idle";
@@ -13,6 +14,7 @@ export function FollowupBubble({
   visit,
   demoAnswers,
   liveMic,
+  browserStt = false,
   allowOverseas,
   onAnswer,
   onChip,
@@ -21,6 +23,8 @@ export function FollowupBubble({
   visit: VisitRow;
   demoAnswers: { fieldId: string; answerTranscript: string }[] | null;
   liveMic: boolean;
+  /** no Sarvam key: listen with the browser's speech recognition */
+  browserStt?: boolean;
   allowOverseas: boolean;
   onAnswer: (questionId: string, answer: string) => Promise<void>;
   onChip: (fieldId: string) => Promise<void>;
@@ -35,6 +39,7 @@ export function FollowupBubble({
   const [voiceMode, setVoiceMode] = useState<string>("");
   const runKey = useRef<string>("");
   const cap = useRef<CaptureHandle | null>(null);
+  const stt = useRef<ListenHandle | null>(null);
   const busy = useRef(false);
 
   const submit = async (answer: string) => {
@@ -42,6 +47,8 @@ export function FollowupBubble({
     busy.current = true;
     cap.current?.cancel();
     cap.current = null;
+    stt.current?.abort();
+    stt.current = null;
     setAnalyser(null);
     setHeard(answer);
     setPhase("thinking");
@@ -84,25 +91,53 @@ export function FollowupBubble({
         return;
       }
       if (!liveMic) return setPhase("idle");
-      try {
-        setPhase("listening");
-        const h = await startCapture({
-          maxSec: 15,
-          onAutoStop: () => void stopAndSend(),
-        });
-        cap.current = h;
-        setAnalyser(h.analyser);
-      } catch {
-        setPhase("idle");
-      }
+      await listen();
     })();
     return () => {
       cancelled = true;
+      stt.current?.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q?.questionId, visit.followupCount, visit.id]);
 
+  const listen = async () => {
+    setTyped("");
+    setPhase("listening");
+    if (browserStt) {
+      const h = listenOnce({
+        lang: "hi-IN",
+        silenceMs: 1500,
+        noSpeechMs: 8000,
+        maxMs: 15000,
+        onInterim: setTyped,
+      });
+      stt.current = h;
+      try {
+        const text = await h.result;
+        if (stt.current !== h) return; // answered by tap meanwhile
+        stt.current = null;
+        if (text.trim()) await submit(text);
+        else setPhase("idle");
+      } catch {
+        stt.current = null;
+        setPhase("idle");
+      }
+      return;
+    }
+    try {
+      const h = await startCapture({ maxSec: 15, onAutoStop: () => void stopAndSend() });
+      cap.current = h;
+      setAnalyser(h.analyser);
+    } catch {
+      setPhase("idle");
+    }
+  };
+
   const stopAndSend = async () => {
+    if (stt.current) {
+      stt.current.stop();
+      return;
+    }
     const h = cap.current;
     if (!h) return;
     cap.current = null;
@@ -165,7 +200,11 @@ export function FollowupBubble({
 
       {phase === "listening" && (
         <div className="mt-3">
+          <p className="mb-2 text-center font-bold text-brand">🎤 बोलिए… सुन रही हूँ</p>
           <Waveform analyser={analyser} active />
+          {browserStt && typed && (
+            <p className="mt-2 rounded-xl bg-brand-light p-2 font-semibold">🎤 {typed}</p>
+          )}
           <button className="btn-danger mt-2 w-full" onClick={() => void stopAndSend()}>
             ■ बोल दिया
           </button>
@@ -179,6 +218,11 @@ export function FollowupBubble({
       )}
       {phase === "thinking" && <p className="mt-3 text-gray-600">🎤 “{heard}” … समझ रही हूँ</p>}
       {phase === "asking" && <p className="mt-3 text-gray-600">🔊 सवाल सुनिए…</p>}
+      {phase === "idle" && liveMic && !demoAnswers && (
+        <button className="btn-primary mt-3 w-full" onClick={() => void listen()}>
+          🎤 जवाब बोलिए
+        </button>
+      )}
 
       {!demoAnswers && phase !== "thinking" && (
         <div className="mt-3">

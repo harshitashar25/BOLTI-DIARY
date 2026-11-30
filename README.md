@@ -31,6 +31,8 @@ docker compose up --build
 
 One Sarvam key covers speech-to-text (`saaras:v4`, `translit` mode), extraction (`sarvam-105b` via the OpenAI-compatible endpoint) and text-to-speech (`bulbul:v3`). Any OpenAI-compatible LLM can be used instead via `LLM_API_KEY` + `LLM_BASE_URL` + `LLM_MODEL`. Every key is optional: a missing key returns HTTP 503 `{"error":"key_not_set"}` and the UI says *"Key not set – Demo Mode chalaiye"*. If the LLM is not set, the app uses the built-in keyless extractor and shows a **Basic extraction** badge.
 
+**Live mic without any key:** in Chrome/Edge the mic falls back to the browser's own speech recognition (`hi-IN`) for the visit, the follow-up answers and the spoken "हाँ". It is labelled *Browser STT (Chrome, demo only)*; note that Chrome sends that audio to Google's speech service, so it is for demos with synthetic data only. Step-by-step recording guide: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+
 Pre-recorded prompts: `SARVAM_API_KEY=… npm run make-audio` writes `public/audio/<id>.wav` and `manifest.json`. They are **not** committed yet, so the app currently speaks via the browser's `speechSynthesis` (labelled "voice fallback") and always shows the text on screen.
 
 ## 3. 60-second demo
@@ -107,6 +109,7 @@ Unit tests: `npm test` (Vitest, 95 tests across every core module, the API helpe
 - **Raw audio is deleted when the record is confirmed** (it is kept in IndexedDB only until then, so a failed upload can be retried).
 - **No server database.** Records live in the browser (Dexie/IndexedDB); the server is a stateless proxy.
 - **No personal data in logs**: server logs are `{route, status, latencyMs, provider}` only; the client debug ring buffer stores event names only.
+- The keyless **Browser STT** demo path uses Chrome's speech service (outside India); it is used only when no Sarvam key is set and is labelled on screen.
 - **Overseas fallback is off by default**; turning it on shows "audio leaves India".
 - Consent is asked before the first microphone use; rate limit 40/min per IP and 120/min global; strict CSP in production.
 - Alerts never diagnose or advise treatment: the action is always **"एएनएम को आज ही बताएँ / रेफ़र करें"**.

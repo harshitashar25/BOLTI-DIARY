@@ -88,3 +88,27 @@ describe("pipeline.demo", () => {
     expect(s.hits.map((h) => h.ruleId)).toEqual(["HBNC-N08-COMBO", "HBNC-N01-FEVER", "HBNC-N09-LBW-WATCH"]);
   });
 });
+
+describe("live keyless path (browser speech, Devanagari output)", () => {
+  const cases = [
+    "वार्ड 3 वाली सुनीता के घर गई बेबी 7 दिन का है वजन 2.3 किलो दूध ठीक पी रहा है सांस तेज नहीं है झटके नहीं पीला नहीं नाभि में मवाद नहीं सुस्त नहीं छाती नहीं धंसती थोड़ा गर्म लग रहा था",
+    "वार्ड 3 वाली सुनीता के घर गई बच्चा सात दिन का है वज़न दो पॉइंट तीन किलो दूध ठीक से पी रहा है सांस तेज़ नहीं है झटके नहीं आए पीलापन नहीं है नाभि में मवाद नहीं है सुस्त नहीं है छाती नहीं धंस रही थोड़ा गरम लग रहा था",
+  ];
+  for (const t of cases) {
+    it(`clip A spoken in Devanagari → 1 question → N08, N01: ${t.slice(0, 30)}…`, () => {
+      let s = runTranscript(t, { beneficiaries: seed.beneficiaries, today, extractor: "heuristic", sttProvider: "browser" });
+      expect(s.beneficiary?.id).toBe("nb-0102");
+      expect(s.followupQueue.map((q) => q.questionId)).toEqual(["q_temp"]);
+      expect(s.flags).toEqual([]);
+      s = applyFollowupAnswer(s, "q_temp", "साढ़े सैंतीस");
+      expect(s.hits.map((h) => h.ruleId)).toEqual(["HBNC-N08-COMBO", "HBNC-N01-FEVER", "HBNC-N09-LBW-WATCH"]);
+      expect(s.readbackText).toContain("तापमान 37.5");
+    });
+  }
+  it("voice answers: हाँ / नहीं", async () => {
+    const { parseYesNo } = await import("@/lib/core/followups");
+    expect(parseYesNo("हाँ")).toBe(true);
+    expect(parseYesNo("हां सही है")).toBe(true);
+    expect(parseYesNo("नहीं")).toBe(false);
+  });
+});

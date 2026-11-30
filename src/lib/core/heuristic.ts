@@ -95,7 +95,7 @@ const HBNC_SIGNS: SignSpec[] = [
   },
   {
     id: "yellow_palms_soles",
-    patterns: [[["peela", "peeli", "pila", "pili", "peelapan", "pilapan", "piliya", "peeliya"]]],
+    patterns: [[["peela", "peeli", "peele", "pila", "pili", "peelapan", "pilapan", "piliya", "peeliya"]]],
     maxGap: 0,
   },
   {

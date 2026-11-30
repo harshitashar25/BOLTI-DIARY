@@ -13,6 +13,8 @@ import {
   unseenRed,
 } from "@/lib/client/runVisit";
 import { getHealth } from "@/lib/client/api";
+import { browserSttAvailable, listenOnce, type ListenHandle } from "@/lib/audio/browserStt";
+import { parseYesNo } from "@/lib/core/followups";
 import { getSetting } from "@/lib/client/settings";
 import { getClip } from "@/lib/client/demo";
 import { schemaFor, fieldDef } from "@/lib/core/schemas";
@@ -37,9 +39,16 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
   const [overseas, setOverseas] = useState(false);
   const [saving, setSaving] = useState(false);
   const readKey = useRef("");
+  const [browserStt, setBrowserStt] = useState(false);
+  const [voiceConfirm, setVoiceConfirm] = useState("");
+  const confirmStt = useRef<ListenHandle | null>(null);
 
   useEffect(() => {
-    void getHealth().then((h) => setTts(!!h?.keys.sarvam));
+    void getHealth().then((h) => {
+      setTts(!!h?.keys.sarvam);
+      setBrowserStt(!h?.keys.sarvam && browserSttAvailable());
+    });
+    return () => confirmStt.current?.abort();
     void getSetting<boolean>("overseas", false).then(setOverseas);
   }, []);
 
@@ -53,8 +62,39 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
     if (readKey.current === key) return;
     readKey.current = key;
     void (async () => {
-      const m = await playText(s.readbackText, tts && !visit.demoReplay);
+      const h = await getHealth();
+      const useServerTts = !!h?.keys.sarvam && !visit.demoReplay;
+      const m = await playText(s.readbackText, useServerTts);
       if (m !== "none") await playPhrase("confirm_prompt");
+      // Live visit without a Sarvam key: listen for a spoken "हाँ" / "बदलें".
+      if (visit.demoReplay || h?.keys.sarvam || !browserSttAvailable()) return;
+      setVoiceConfirm("listening");
+      const l = listenOnce({
+        lang: "hi-IN",
+        silenceMs: 1200,
+        noSpeechMs: 7000,
+        maxMs: 10000,
+        onInterim: (t) => setVoiceConfirm(`heard:${t}`),
+      });
+      confirmStt.current = l;
+      try {
+        const said = await l.result;
+        confirmStt.current = null;
+        const low = said.toLowerCase();
+        if (/badl|बदल/.test(low)) {
+          setVoiceConfirm("");
+          setOpenField(schemaFor(visit.type).fields.find((f) => s.fields[f.id]?.status !== "ok")?.id ?? null);
+        } else if (parseYesNo(said) !== false && (parseYesNo(said) === true || /sahi|सही|ठीक|theek/.test(low))) {
+          setVoiceConfirm(`heard:${said}`);
+          setSaving(true);
+          await confirmVisit(visit.id);
+          setSaving(false);
+          setVoiceConfirm("");
+        } else setVoiceConfirm("");
+      } catch {
+        confirmStt.current = null;
+        setVoiceConfirm("");
+      }
     })();
   }, [visit, s, awaitingQuestions, tts]);
 
@@ -159,6 +199,7 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
             visit={visit}
             demoAnswers={visit.demoReplay ? (clip?.followups ?? []) : null}
             liveMic={!visit.demoReplay}
+            browserStt={browserStt}
             allowOverseas={overseas}
             onAnswer={async (qid, a) => {
               await answerFollowup(id, qid, a);
@@ -236,6 +277,17 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
                 >
                   🔊 {s.readbackText}
                 </button>
+                {voiceConfirm && (
+                  <p
+                    className="rounded-xl bg-brand-light p-2 text-center font-semibold text-brand-dark"
+                    aria-live="polite"
+                  >
+                    🎤{" "}
+                    {voiceConfirm.startsWith("heard:") && voiceConfirm.length > 6
+                      ? `“${voiceConfirm.slice(6)}”`
+                      : "“हाँ” या “बदलें” बोलिए…"}
+                  </p>
+                )}
                 <div className="grid grid-cols-[2fr_1fr_1fr] gap-2">
                   <button
                     className="btn-primary min-h-[64px] text-2xl"

@@ -11,7 +11,8 @@ import { getClip } from "@/lib/client/demo";
 import { db, type VisitRow } from "@/lib/client/db";
 import { createVisit, rerunVisit, unseenRed, extractOrHeuristic } from "@/lib/client/runVisit";
 import { enqueueAudio } from "@/lib/client/queue";
-import { transcribeWav, ApiError } from "@/lib/client/api";
+import { transcribeWav, ApiError, getHealth } from "@/lib/client/api";
+import { browserSttAvailable, listenOnce, type ListenHandle } from "@/lib/audio/browserStt";
 import { getSetting } from "@/lib/client/settings";
 import { qualityGate, MAX_REPROMPTS, type AudioMetrics } from "@/lib/audio/quality";
 import { playPhrase, unlockAudio } from "@/lib/audio/play";
@@ -40,6 +41,8 @@ function ListenInner() {
   const [bens, setBens] = useState<Beneficiary[]>([]);
   const [status, setStatus] = useState("");
   const cap = useRef<CaptureHandle | null>(null);
+  const stt = useRef<ListenHandle | null>(null);
+  const [mode, setMode] = useState<"server" | "browser">("server");
   const started = useRef(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -191,8 +194,69 @@ function ListenInner() {
     }
   }, [processLive]);
 
+  // ---------- LIVE, keyless: browser speech recognition ----------
+  const processText = useCallback(
+    async (transcript: string, durationSec: number) => {
+      setPhase("processing");
+      if (qualityGate({ speechSec: 3, meanRms: 1, clipRatio: 0 }, transcript).reasons.includes("few_words"))
+        return noise();
+      setStatus("रिकॉर्ड भर रहे हैं…");
+      const ex = await extractOrHeuristic(transcript, null);
+      const v = await createVisit({
+        transcript,
+        extraction: ex.extraction,
+        extractor: ex.extractor,
+        sttProvider: "browser",
+        durationSec,
+        repromptCount: reprompts,
+      });
+      await afterVisit(v);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [reprompts, afterVisit],
+  );
+
+  const startBrowser = useCallback(async () => {
+    setMode("browser");
+    setTyped("");
+    setPhase("recording");
+    const t0 = Date.now();
+    timer.current = setInterval(() => setSeconds(Math.floor((Date.now() - t0) / 1000)), 250);
+    const h = listenOnce({
+      lang: "hi-IN",
+      silenceMs: 2500,
+      noSpeechMs: 10000,
+      maxMs: 60000,
+      onInterim: setTyped,
+    });
+    stt.current = h;
+    try {
+      const text = await h.result;
+      if (timer.current) clearInterval(timer.current);
+      stt.current = null;
+      await processText(text, (Date.now() - t0) / 1000);
+    } catch (e) {
+      if (timer.current) clearInterval(timer.current);
+      setErrorCode((e as Error).message === "mic_unavailable" ? "mic_unavailable" : "stt_failed");
+      setPhase("error");
+    }
+  }, [processText]);
+
+  const stopAny = useCallback(() => {
+    if (stt.current) {
+      setPhase("processing");
+      stt.current.stop();
+    } else void stopLive();
+  }, [stopLive]);
+
   const startLive = useCallback(async () => {
     await unlockAudio();
+    const health = await getHealth();
+    if (!health?.keys.sarvam) {
+      if (browserSttAvailable()) return startBrowser();
+      setErrorCode("key_not_set");
+      return setPhase("error");
+    }
     try {
       const h = await startCapture({ onAutoStop: () => void stopLive(), maxSec: 90 });
       cap.current = h;
@@ -204,7 +268,7 @@ function ListenInner() {
       setErrorCode("mic_unavailable");
       setPhase("error");
     }
-  }, [stopLive]);
+  }, [stopLive, startBrowser]);
 
   useEffect(() => {
     if (started.current) return;
@@ -219,6 +283,7 @@ function ListenInner() {
   useEffect(
     () => () => {
       cap.current?.cancel();
+      stt.current?.abort();
     },
     [],
   );
@@ -252,15 +317,21 @@ function ListenInner() {
             <p className="text-center font-mono text-2xl">
               {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}
             </p>
-            {clip ? (
-              <p className="min-h-[5rem] rounded-xl bg-gray-50 p-3 text-sm leading-relaxed">
-                {typed}
+            {(clip || mode === "browser") && (
+              <p className="min-h-[5rem] rounded-xl bg-gray-50 p-3 text-base leading-relaxed">
+                {typed || (clip ? "" : "बोलिए… नाम, वार्ड, उम्र, वज़न, दूध, साँस, बुखार")}
                 <span className="animate-pulse">▍</span>
               </p>
-            ) : (
-              <button className="btn-danger min-h-[64px] text-lg" onClick={() => void stopLive()}>
-                ■ रोकें (Stop)
+            )}
+            {!clip && (
+              <button className="btn-danger min-h-[64px] text-lg" onClick={stopAny}>
+                ■ बोल दिया (Stop)
               </button>
+            )}
+            {mode === "browser" && (
+              <p className="text-center text-xs text-gray-500">
+                Browser STT (Chrome, demo only) · Sarvam key not set
+              </p>
             )}
             {clip && <p className="text-center text-xs text-gray-500">Demo replay · {clip.source}</p>}
           </section>

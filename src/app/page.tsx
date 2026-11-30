@@ -130,6 +130,8 @@ export default function Home() {
             <b>Speech key not set – Demo Mode चलाइए</b>
             <br />
             <span className="text-xs">Key not set – Demo Mode chalaiye</span>
+            <br />
+            <span className="text-xs">🎤 माइक फिर भी चलेगा: Chrome की आवाज़-पहचान (Browser STT, demo only)</span>
           </Banner>
         )}
 

@@ -33,5 +33,6 @@ export function providerBadge(sttProvider: string, demo: boolean): string {
   if (sttProvider === "sarvam") return "Sarvam";
   if (sttProvider === "whisper-fallback") return "Fallback STT (overseas)";
   if (sttProvider === "manual") return "Manual";
+  if (sttProvider === "browser") return "Browser STT (Chrome, demo)";
   return sttProvider;
 }
