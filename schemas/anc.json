@@ -1,0 +1,33 @@
+{
+  "type": "ANC",
+  "titleHi": "प्रसव-पूर्व देखभाल (ANC)",
+  "titleEn": "Antenatal Care",
+  "fields": [
+    { "id": "gestation_months", "labelHi": "गर्भ के महीने", "labelEn": "Gestation (months)", "type": "number", "unit": "months", "range": [1, 10], "required": true, "spoken": true, "askId": "q_months", "priority": 2 },
+    { "id": "bp_systolic", "labelHi": "बीपी (ऊपर)", "labelEn": "BP systolic", "type": "number", "unit": "mmHg", "range": [70, 250], "required": true, "spoken": true, "askId": "q_bp", "priority": 1, "dangerRelevant": true },
+    { "id": "bp_diastolic", "labelHi": "बीपी (नीचे)", "labelEn": "BP diastolic", "type": "number", "unit": "mmHg", "range": [40, 150], "required": true, "spoken": true, "askId": "q_bp", "priority": 1, "dangerRelevant": true },
+    { "id": "weight_kg_mother", "labelHi": "माँ का वज़न", "labelEn": "Mother weight", "type": "number", "unit": "kg", "range": [30, 150], "required": false, "spoken": true },
+    { "id": "severe_headache", "labelHi": "तेज़ सिर दर्द", "labelEn": "Severe headache", "type": "boolean", "required": true, "spoken": true, "askId": "q_headache", "priority": 3, "dangerRelevant": true },
+    { "id": "blurred_vision", "labelHi": "धुंधला दिखना", "labelEn": "Blurred vision", "type": "boolean", "required": true, "spoken": true, "askId": "q_headache", "priority": 3, "dangerRelevant": true },
+    { "id": "vaginal_bleeding", "labelHi": "खून आना", "labelEn": "Vaginal bleeding", "type": "boolean", "required": true, "spoken": true, "askId": "q_bleeding", "priority": 4, "dangerRelevant": true },
+    { "id": "swelling_face_hands", "labelHi": "चेहरे/हाथों पर सूजन", "labelEn": "Swelling face/hands", "type": "boolean", "required": true, "spoken": true, "askId": "q_swelling", "priority": 5, "dangerRelevant": true },
+    { "id": "fetal_movement", "labelHi": "बच्चे की हलचल", "labelEn": "Fetal movement", "type": "enum", "enum": ["normal", "reduced", "absent"], "required": false, "spoken": true, "dangerRelevant": true },
+    { "id": "iron_folic_taking", "labelHi": "आयरन की गोली", "labelEn": "Taking IFA", "type": "boolean", "required": false, "spoken": true },
+    { "id": "hb_value", "labelHi": "हीमोग्लोबिन", "labelEn": "Hb", "type": "number", "unit": "g/dL", "range": [3, 18], "required": false, "spoken": true },
+    { "id": "asha_remarks", "labelHi": "आशा की टिप्पणी", "labelEn": "ASHA remarks", "type": "string", "required": false, "spoken": true }
+  ],
+  "derived": [
+    { "id": "recordId", "labelHi": "रिकॉर्ड", "labelEn": "Record ID" },
+    { "id": "beneficiaryId", "labelHi": "लाभार्थी ID", "labelEn": "Beneficiary ID" },
+    { "id": "womanName", "labelHi": "गर्भवती", "labelEn": "Pregnant woman" },
+    { "id": "ashaId", "labelHi": "आशा ID", "labelEn": "ASHA ID" },
+    { "id": "ashaName", "labelHi": "आशा", "labelEn": "ASHA" },
+    { "id": "village", "labelHi": "गाँव", "labelEn": "Village" },
+    { "id": "ward", "labelHi": "वार्ड", "labelEn": "Ward" },
+    { "id": "gestation_weeks_range", "labelHi": "गर्भ के हफ़्ते (अनुमान)", "labelEn": "Gestation weeks (range)" },
+    { "id": "trimester", "labelHi": "तिमाही", "labelEn": "Trimester" },
+    { "id": "visitDate", "labelHi": "तारीख़", "labelEn": "Visit date" },
+    { "id": "nextDueDate", "labelHi": "अगली विज़िट", "labelEn": "Next due date" },
+    { "id": "sttProvider", "labelHi": "आवाज़ सेवा", "labelEn": "STT provider" }
+  ]
+}

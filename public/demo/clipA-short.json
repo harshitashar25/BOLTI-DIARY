@@ -1,0 +1,78 @@
+{
+  "id": "clipA-short",
+  "title": "Clip A-short: Sunita (Ward 3) – signs not mentioned",
+  "source": "scripted – not captured",
+  "transcriptRaw": "Ward 3 wali Sunita ke ghar gayi, baby saat din ka hai, wajan do point teen kilo, doodh theek pee raha hai, thoda garam lag raha tha.",
+  "audioMetrics": {
+    "durationSec": 8.2,
+    "speechSec": 7.1,
+    "meanRms": 0.06,
+    "clipRatio": 0.001
+  },
+  "extraction": {
+    "fields": {
+      "baby_age_days_spoken": {
+        "value": 7,
+        "confidence": 0.98,
+        "evidence": "saat din ka"
+      },
+      "weight_kg": {
+        "value": 2.3,
+        "confidence": 0.97,
+        "evidence": "do point teen kilo"
+      },
+      "feeding_status": {
+        "value": "feeding_well",
+        "confidence": 0.93,
+        "evidence": "doodh theek pee raha hai"
+      },
+      "body_warm_to_touch": {
+        "value": true,
+        "confidence": 0.85,
+        "evidence": "thoda garam lag raha tha"
+      },
+      "temperature_c": {
+        "value": null,
+        "confidence": 0,
+        "evidence": null
+      }
+    }
+  },
+  "followups": [
+    {
+      "fieldId": "temperature_c",
+      "answerTranscript": "saadhe saintees"
+    },
+    {
+      "fieldId": "fast_breathing",
+      "answerTranscript": "nahi"
+    },
+    {
+      "fieldId": "sweep",
+      "answerTranscript": "nahi"
+    }
+  ],
+  "expected": {
+    "red": [
+      "HBNC-N08-COMBO",
+      "HBNC-N01-FEVER"
+    ],
+    "amber": [
+      "HBNC-N09-LBW-WATCH"
+    ],
+    "followupCount": 3,
+    "followupOrder": [
+      "q_temp",
+      "q_breathing",
+      "q_sweep"
+    ],
+    "fieldValues": {
+      "chest_indrawing": false,
+      "convulsions": false,
+      "lethargy_or_limp": false,
+      "yellow_palms_soles": false,
+      "umbilical_pus_redness": false,
+      "fast_breathing": false
+    }
+  }
+}

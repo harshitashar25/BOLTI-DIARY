@@ -1,0 +1,82 @@
+{
+  "id": "clipB",
+  "title": "Clip B: Meena (Ward 2), ANC 8 months – routine",
+  "source": "scripted – not captured",
+  "transcriptRaw": "Meena ke ghar gayi thi, ward 2, aath maheene ka garbh hai, BP ek sau dus by assi, wajan bawan kilo, sir dard nahi, dhundhla nahi, khoon nahi, sujan nahi, iron ki goli le rahi hai.",
+  "audioMetrics": {
+    "durationSec": 13.5,
+    "speechSec": 12.0,
+    "meanRms": 0.055,
+    "clipRatio": 0.0
+  },
+  "extraction": {
+    "fields": {
+      "gestation_months": {
+        "value": 8,
+        "confidence": 0.97,
+        "evidence": "aath maheene"
+      },
+      "bp_systolic": {
+        "value": 110,
+        "confidence": 0.95,
+        "evidence": "ek sau dus"
+      },
+      "bp_diastolic": {
+        "value": 80,
+        "confidence": 0.95,
+        "evidence": "assi"
+      },
+      "weight_kg_mother": {
+        "value": 52,
+        "confidence": 0.93,
+        "evidence": "bawan kilo"
+      },
+      "severe_headache": {
+        "value": false,
+        "confidence": 0.92,
+        "evidence": "sir dard nahi"
+      },
+      "blurred_vision": {
+        "value": false,
+        "confidence": 0.92,
+        "evidence": "dhundhla nahi"
+      },
+      "vaginal_bleeding": {
+        "value": false,
+        "confidence": 0.92,
+        "evidence": "khoon nahi"
+      },
+      "swelling_face_hands": {
+        "value": false,
+        "confidence": 0.92,
+        "evidence": "sujan nahi"
+      },
+      "iron_folic_taking": {
+        "value": true,
+        "confidence": 0.9,
+        "evidence": "iron ki goli le rahi hai"
+      },
+      "fetal_movement": {
+        "value": null,
+        "confidence": 0,
+        "evidence": null
+      },
+      "hb_value": {
+        "value": null,
+        "confidence": 0,
+        "evidence": null
+      },
+      "asha_remarks": {
+        "value": null,
+        "confidence": 0,
+        "evidence": null
+      }
+    }
+  },
+  "followups": [],
+  "expected": {
+    "red": [],
+    "amber": [],
+    "followupCount": 0
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "clipA",
+  "title": "Clip A: Sunita (Ward 3), 7-day newborn – fever",
+  "source": "scripted – not captured",
+  "transcriptRaw": "Ward 3 wali Sunita ke ghar gayi, baby saat din ka hai, wajan do point teen kilo, doodh theek pee raha hai, saans tez nahi hai, jhatke nahi, peela nahi, naabhi mein mavaad nahi, sust nahi, chhaati nahi dhansti, thoda garam lag raha tha.",
+  "audioMetrics": {
+    "durationSec": 14.8,
+    "speechSec": 12.9,
+    "meanRms": 0.06,
+    "clipRatio": 0.001
+  },
+  "extraction": {
+    "fields": {
+      "baby_age_days_spoken": {
+        "value": 7,
+        "confidence": 0.98,
+        "evidence": "saat din ka"
+      },
+      "weight_kg": {
+        "value": 2.3,
+        "confidence": 0.97,
+        "evidence": "do point teen kilo"
+      },
+      "feeding_status": {
+        "value": "feeding_well",
+        "confidence": 0.93,
+        "evidence": "doodh theek pee raha hai"
+      },
+      "fast_breathing": {
+        "value": false,
+        "confidence": 0.92,
+        "evidence": "saans tez nahi hai"
+      },
+      "convulsions": {
+        "value": false,
+        "confidence": 0.92,
+        "evidence": "jhatke nahi"
+      },
+      "yellow_palms_soles": {
+        "value": false,
+        "confidence": 0.92,
+        "evidence": "peela nahi"
+      },
+      "umbilical_pus_redness": {
+        "value": false,
+        "confidence": 0.9,
+        "evidence": "naabhi mein mavaad nahi"
+      },
+      "lethargy_or_limp": {
+        "value": false,
+        "confidence": 0.9,
+        "evidence": "sust nahi"
+      },
+      "chest_indrawing": {
+        "value": false,
+        "confidence": 0.9,
+        "evidence": "chhaati nahi dhansti"
+      },
+      "body_warm_to_touch": {
+        "value": true,
+        "confidence": 0.85,
+        "evidence": "thoda garam lag raha tha"
+      },
+      "temperature_c": {
+        "value": null,
+        "confidence": 0,
+        "evidence": null
+      }
+    }
+  },
+  "followups": [
+    {
+      "fieldId": "temperature_c",
+      "answerTranscript": "saadhe saintees"
+    }
+  ],
+  "expected": {
+    "red": [
+      "HBNC-N08-COMBO",
+      "HBNC-N01-FEVER"
+    ],
+    "amber": [
+      "HBNC-N09-LBW-WATCH"
+    ],
+    "followupCount": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "clipC",
+  "title": "Clip C: noisy, too short – re-prompt",
+  "source": "scripted – not captured",
+  "transcriptRaw": "haan… ward… uuu",
+  "audioMetrics": {
+    "durationSec": 2.1,
+    "speechSec": 1.4,
+    "meanRms": 0.009,
+    "clipRatio": 0.0
+  },
+  "extraction": {
+    "fields": {}
+  },
+  "followups": [],
+  "expected": {
+    "qualityGate": "fail",
+    "repromptCount": 1
+  }
+}

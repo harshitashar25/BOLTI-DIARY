@@ -1,0 +1,298 @@
+{
+  "rulesVersion": "demo-0.2",
+  "disclaimer": "Demo thresholds; production must use official HBNC/ANC module values.",
+  "rules": [
+    {
+      "id": "HBNC-N01-FEVER",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "any": [
+          {
+            "field": "temperature_c",
+            "op": ">=",
+            "value": 37.5
+          },
+          {
+            "field": "temperature_c",
+            "op": "<=",
+            "value": 35.5
+          }
+        ]
+      },
+      "messageHi": "बच्चे का तापमान ठीक नहीं है (बहुत ज़्यादा या बहुत कम)",
+      "messageEn": "Temperature ≥37.5 °C or ≤35.5 °C",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_temp"
+    },
+    {
+      "id": "HBNC-N02-LOWWT",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "weight_kg",
+        "op": "<",
+        "value": 2.0
+      },
+      "messageHi": "बच्चे का वज़न 2 किलो से कम है",
+      "messageEn": "Weight < 2.0 kg",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_weight"
+    },
+    {
+      "id": "HBNC-N03-NOFEED",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "feeding_status",
+        "op": "==",
+        "value": "not_feeding"
+      },
+      "messageHi": "बच्चा दूध नहीं पी रहा",
+      "messageEn": "Not feeding",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_feeding"
+    },
+    {
+      "id": "HBNC-N04-FASTBR",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "fast_breathing",
+        "op": "==",
+        "value": true
+      },
+      "messageHi": "बच्चे की साँस तेज़ है",
+      "messageEn": "Fast breathing",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_breathing"
+    },
+    {
+      "id": "HBNC-N05-CONV",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "convulsions",
+        "op": "==",
+        "value": true
+      },
+      "messageHi": "बच्चे को झटके आ रहे हैं",
+      "messageEn": "Convulsions",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_convulsion"
+    },
+    {
+      "id": "HBNC-N06-JAUNDICE",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "yellow_palms_soles",
+        "op": "==",
+        "value": true
+      },
+      "messageHi": "बच्चे के हाथ-पैर पीले हैं",
+      "messageEn": "Yellow palms/soles",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_jaundice"
+    },
+    {
+      "id": "HBNC-N07-CORD",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "umbilical_pus_redness",
+        "op": "==",
+        "value": true
+      },
+      "messageHi": "नाभि में मवाद या लाली है",
+      "messageEn": "Cord pus/redness",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_cord"
+    },
+    {
+      "id": "HBNC-N08-COMBO",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 100,
+      "condition": {
+        "all": [
+          {
+            "field": "temperature_c",
+            "op": ">=",
+            "value": 37.5
+          },
+          {
+            "field": "birth_weight_kg",
+            "op": "<",
+            "value": 2.5
+          }
+        ]
+      },
+      "messageHi": "कम जन्म-वज़न वाले बच्चे का तापमान ज़्यादा है",
+      "messageEn": "Raised temperature in a low-birth-weight baby",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_temp"
+    },
+    {
+      "id": "HBNC-N09-LBW-WATCH",
+      "applies": "HBNC",
+      "severity": "amber",
+      "priority": 1,
+      "condition": {
+        "field": "birth_weight_kg",
+        "op": "<",
+        "value": 2.5
+      },
+      "messageHi": "जन्म-वज़न 2.5 किलो से कम – ध्यान रखें",
+      "messageEn": "Low birth weight – watch",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें"
+    },
+    {
+      "id": "HBNC-N10-CHEST",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "chest_indrawing",
+        "op": "==",
+        "value": true
+      },
+      "messageHi": "बच्चे की छाती अंदर धँस रही है",
+      "messageEn": "Chest indrawing",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_chest"
+    },
+    {
+      "id": "HBNC-N11-LETHARGY",
+      "applies": "HBNC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "lethargy_or_limp",
+        "op": "==",
+        "value": true
+      },
+      "messageHi": "बच्चा सुस्त या ढीला है",
+      "messageEn": "Lethargic or limp",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_lethargy"
+    },
+    {
+      "id": "HBNC-N12-POORFEED",
+      "applies": "HBNC",
+      "severity": "amber",
+      "priority": 5,
+      "condition": {
+        "field": "feeding_status",
+        "op": "==",
+        "value": "poor"
+      },
+      "messageHi": "बच्चा कम दूध पी रहा है",
+      "messageEn": "Poor feeding",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें"
+    },
+    {
+      "id": "ANC-P01-HEADACHE",
+      "applies": "ANC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "any": [
+          {
+            "field": "severe_headache",
+            "op": "==",
+            "value": true
+          },
+          {
+            "field": "blurred_vision",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "messageHi": "गर्भवती को तेज़ सिर दर्द या धुंधला दिख रहा है",
+      "messageEn": "Severe headache or blurred vision",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_preg_headache"
+    },
+    {
+      "id": "ANC-P02-BLEED",
+      "applies": "ANC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "vaginal_bleeding",
+        "op": "==",
+        "value": true
+      },
+      "messageHi": "गर्भवती को खून आ रहा है",
+      "messageEn": "Vaginal bleeding",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_preg_bleeding"
+    },
+    {
+      "id": "ANC-P03-SWELL",
+      "applies": "ANC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "swelling_face_hands",
+        "op": "==",
+        "value": true
+      },
+      "messageHi": "चेहरे या हाथों पर सूजन है",
+      "messageEn": "Swelling of face/hands",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_preg_swelling"
+    },
+    {
+      "id": "ANC-P04-BP",
+      "applies": "ANC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "any": [
+          {
+            "field": "bp_systolic",
+            "op": ">=",
+            "value": 140
+          },
+          {
+            "field": "bp_diastolic",
+            "op": ">=",
+            "value": 90
+          }
+        ]
+      },
+      "messageHi": "बीपी ज़्यादा है (140/90 या ऊपर)",
+      "messageEn": "BP ≥140 systolic or ≥90 diastolic",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_preg_bp"
+    },
+    {
+      "id": "ANC-P05-FETAL",
+      "applies": "ANC",
+      "severity": "red",
+      "priority": 10,
+      "condition": {
+        "field": "fetal_movement",
+        "op": "in",
+        "value": [
+          "reduced",
+          "absent"
+        ]
+      },
+      "messageHi": "पेट में बच्चे की हलचल कम या बंद है",
+      "messageEn": "Reduced or absent fetal movement",
+      "action": "एएनएम को आज ही बताएँ / रेफ़र करें",
+      "audioId": "alert_fetal"
+    }
+  ]
+}

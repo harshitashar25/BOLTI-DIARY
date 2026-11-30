@@ -1,0 +1,40 @@
+{
+  "type": "HBNC",
+  "titleHi": "नवजात गृह-देखभाल (HBNC)",
+  "titleEn": "Home-Based Newborn Care",
+  "fields": [
+    { "id": "baby_age_days_spoken", "labelHi": "बच्चे की उम्र (बोली गई)", "labelEn": "Baby age (spoken)", "type": "number", "unit": "days", "range": [0, 42], "required": false, "spoken": true },
+    { "id": "weight_kg", "labelHi": "वज़न", "labelEn": "Weight", "type": "number", "unit": "kg", "range": [0.8, 6], "required": true, "spoken": true, "askId": "q_weight", "priority": 5, "dangerRelevant": true },
+    { "id": "temperature_c", "labelHi": "तापमान", "labelEn": "Temperature", "type": "number", "unit": "°C", "range": [34, 42], "required": true, "spoken": true, "askId": "q_temp", "priority": 1, "dangerRelevant": true },
+    { "id": "body_warm_to_touch", "labelHi": "छूने पर गरम", "labelEn": "Warm to touch", "type": "boolean", "required": false, "spoken": true },
+    { "id": "feeding_status", "labelHi": "दूध पीना", "labelEn": "Feeding", "type": "enum", "enum": ["feeding_well", "poor", "not_feeding"], "required": true, "spoken": true, "askId": "q_feeding", "priority": 2, "dangerRelevant": true },
+    { "id": "breastfed_exclusively", "labelHi": "सिर्फ़ माँ का दूध", "labelEn": "Exclusive breastfeeding", "type": "boolean", "required": false, "spoken": true },
+    { "id": "fast_breathing", "labelHi": "तेज़ साँस", "labelEn": "Fast breathing", "type": "boolean", "required": true, "spoken": true, "askId": "q_breathing", "priority": 3, "dangerRelevant": true },
+    { "id": "chest_indrawing", "labelHi": "छाती धँसना", "labelEn": "Chest indrawing", "type": "boolean", "required": false, "spoken": true, "askId": "q_sweep", "sweep": true, "dangerRelevant": true },
+    { "id": "convulsions", "labelHi": "झटके", "labelEn": "Convulsions", "type": "boolean", "required": false, "spoken": true, "askId": "q_sweep", "sweep": true, "dangerRelevant": true },
+    { "id": "lethargy_or_limp", "labelHi": "सुस्ती / ढीलापन", "labelEn": "Lethargy or limp", "type": "boolean", "required": false, "spoken": true, "askId": "q_sweep", "sweep": true, "dangerRelevant": true },
+    { "id": "yellow_palms_soles", "labelHi": "हथेली-तलवे पीले", "labelEn": "Yellow palms/soles", "type": "boolean", "required": false, "spoken": true, "askId": "q_sweep", "sweep": true, "dangerRelevant": true },
+    { "id": "umbilical_pus_redness", "labelHi": "नाभि में मवाद/लाली", "labelEn": "Cord pus/redness", "type": "boolean", "required": false, "spoken": true, "askId": "q_sweep", "sweep": true, "dangerRelevant": true },
+    { "id": "cord_care_advised", "labelHi": "नाभि देखभाल बताई", "labelEn": "Cord care advised", "type": "boolean", "required": false, "spoken": true },
+    { "id": "mother_health_concern", "labelHi": "माँ की तबीयत", "labelEn": "Mother health concern", "type": "string", "required": false, "spoken": true },
+    { "id": "asha_remarks", "labelHi": "आशा की टिप्पणी", "labelEn": "ASHA remarks", "type": "string", "required": false, "spoken": true }
+  ],
+  "derived": [
+    { "id": "recordId", "labelHi": "रिकॉर्ड", "labelEn": "Record ID" },
+    { "id": "beneficiaryId", "labelHi": "लाभार्थी ID", "labelEn": "Beneficiary ID" },
+    { "id": "babyName", "labelHi": "बच्चा", "labelEn": "Baby" },
+    { "id": "motherName", "labelHi": "माँ", "labelEn": "Mother" },
+    { "id": "ashaId", "labelHi": "आशा ID", "labelEn": "ASHA ID" },
+    { "id": "ashaName", "labelHi": "आशा", "labelEn": "ASHA" },
+    { "id": "village", "labelHi": "गाँव", "labelEn": "Village" },
+    { "id": "ward", "labelHi": "वार्ड", "labelEn": "Ward" },
+    { "id": "babyDob", "labelHi": "जन्म तिथि", "labelEn": "Date of birth" },
+    { "id": "birth_weight_kg", "labelHi": "जन्म वज़न", "labelEn": "Birth weight (kg)" },
+    { "id": "age_days", "labelHi": "उम्र (दिन)", "labelEn": "Age (days)" },
+    { "id": "visit_number", "labelHi": "विज़िट दिन", "labelEn": "Visit (schedule day)" },
+    { "id": "next_due_date", "labelHi": "अगली विज़िट", "labelEn": "Next due date" },
+    { "id": "visitDate", "labelHi": "तारीख़", "labelEn": "Visit date" },
+    { "id": "visitTime", "labelHi": "समय", "labelEn": "Visit time" },
+    { "id": "sttProvider", "labelHi": "आवाज़ सेवा", "labelEn": "STT provider" }
+  ]
+}
